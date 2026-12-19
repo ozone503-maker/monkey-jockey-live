@@ -22,13 +22,15 @@ const SHARE_BASE = 'https://' + SHARE_HOST + '/';
 const REPLAY = { on:false, rec:false, speed:1, clip:null, photoT:null, shared:false, keepSeed:null };
 let LAST_RACE = null;          // snapshot of the last finished race (set by showResults)
 
-function raceKey(R){ return R ? `${R.seed}|${R.dog}|${R.rider}|${R.weather}` : ''; }
+function raceKey(R){ return R ? `${R.seed}|${R.dog}|${R.rider}|${R.weather}${trackTag(R)}` : ''; }
+function trackTag(R){ return R && R.track && R.track !== 'punahele' ? '|' + R.track : ''; }   // Punahēle keys and links stay as they were
 function challengeURL(R){
-  return `${SHARE_BASE}?race=${R.seed}&dog=${encodeURIComponent(R.dog)}&rider=${encodeURIComponent(R.rider)}&w=${encodeURIComponent(R.weather)}`;
+  return `${SHARE_BASE}?race=${R.seed}&dog=${encodeURIComponent(R.dog)}&rider=${encodeURIComponent(R.rider)}&w=${encodeURIComponent(R.weather)}${R.track && R.track !== 'punahele' ? '&t=' + encodeURIComponent(R.track) : ''}`;
 }
 function shareText(R){
   const me = R.mine === 1 ? 'My team won!' : `My team (${R.myDog} & ${R.myRider}) finished ${ORD(R.mine)}.`;
-  return `${R.winDog} & ${R.winRider} won race #${R.seed} on Monkey Jockey! ${me} Can you beat it?`;
+  const at = R.track && R.track !== 'punahele' && trackBy[R.track] ? ` at ${trackBy[R.track].name}` : '';
+  return `${R.winDog} & ${R.winRider} won race #${R.seed}${at} on Monkey Jockey! ${me} Can you beat it?`;
 }
 /* share fix (Oct 18): one set of share targets for the podium row and the sheet */
 function shareLinks(R){
@@ -128,7 +130,7 @@ function podiumShare(){
 function noteFinishedRace(){
   const F = sim.finishOrder, a = F[0], b = F[1], me = F.find(r => r.entrantId === PLAYER_ID);
   const pick = lastEntries.find(e => e.entrantId === PLAYER_ID) || {};
-  LAST_RACE = { seed: lastSeed, weather: lastWeather, dog: pick.dogId, rider: pick.riderId,
+  LAST_RACE = { seed: lastSeed, weather: lastWeather, track: lastTrack, dog: pick.dogId, rider: pick.riderId,
     winDog: a.dog.name, winRider: a.rider.name, winT: a.finish, margin: b ? b.finish - a.finish : 1,
     mine: F.indexOf(me) + 1, myDog: me.dog.name, myRider: me.rider.name,
     podium: F.slice(0, 3).map(r => ({dog: r.dog.id, rider: r.rider.id, dn: r.dog.name, rn: r.rider.name, t: r.finish})) };
@@ -138,7 +140,7 @@ function noteFinishedRace(){
 /* ---------------- replay mode ---------------- */
 function currentRaceRef(){
   const p = lastEntries.find(e => e.entrantId === PLAYER_ID) || {};
-  return {seed:lastSeed, dog:p.dogId, rider:p.riderId, weather:lastWeather};
+  return {seed:lastSeed, dog:p.dogId, rider:p.riderId, weather:lastWeather, track:lastTrack};
 }
 function startReplay(opts = {}){
   if(!lastEntries || !lastEntries.length) return;
@@ -484,22 +486,31 @@ async function sheetAction(act, btn){
   else if(act === 'copy') copyLink(btn);
 }
 
-/* ---------------- challenge links (?race=SEED&dog=&rider=&w=) ---------------- */
+/* ---------------- challenge links (?race=SEED&dog=&rider=&w=&t=) ---------------- */
 function readChallenge(){
   const q = new URLSearchParams(location.search), s = q.get('race'); if(!s) return null;
   const n = Number(s); if(!Number.isInteger(n) || n < 1 || n > 4294967295) return null;
   const dog = dogBy[q.get('dog')] ? q.get('dog') : null, rider = riderBy[q.get('rider')] ? q.get('rider') : null;
   const w = WEATHER[q.get('w')] ? q.get('w') : 'sunny-day';
-  return {seed: n, dog, rider, weather: w};
+  const t = trackBy[q.get('t')] ? q.get('t') : 'punahele';
+  return {seed: n, dog, rider, weather: w, track: t};
 }
 const CHALLENGE = readChallenge();
 function showChallenge(){
   const C = CHALLENGE; if(!C || $('challenge').dataset.seen) return;
   $('challenge').dataset.seen = '1';
   const team = C.dog && C.rider ? `${dogBy[C.dog].name} &amp; ${riderBy[C.rider].name}` : null;
+  const T = trackBy[C.track], at = C.track !== 'punahele' ? ` at ${T.name}` : '';
+  if(T.locked){   // a link from a track that hasn't opened on this device yet (checked now, the art check is async)
+    $('challenge').innerHTML = `<div class="ch-card" role="dialog" aria-modal="true" aria-labelledby="chTitle">
+      <div class="ch-k">🏁 CHALLENGE</div><h3 id="chTitle">Race #${C.seed}${at}</h3>
+      <p>${T.name}: ${trackLockText(T)}. Come back then to race this one.</p>
+      <button type="button" class="primary" data-ch="close">OK</button></div>`;
+    $('challenge').hidden = false; return;
+  }
   $('challenge').innerHTML = `<div class="ch-card" role="dialog" aria-modal="true" aria-labelledby="chTitle">
     <div class="ch-k">🏁 CHALLENGE</div>
-    <h3 id="chTitle">Race #${C.seed}</h3>
+    <h3 id="chTitle">Race #${C.seed}${at}</h3>
     <p>${team ? `A friend raced <b>${team}</b> on this seed (${WEATHER[C.weather].label}). Watch their race, then pick your own team and try to beat it.` : 'A friend shared this race seed. Pick your team and race it.'}</p>
     ${team ? `<button type="button" class="primary" data-ch="watch">▶ WATCH THEIR RACE</button>` : ''}
     <button type="button" class="${team ? 'secondary' : 'primary'}" data-ch="race">RACE THIS SEED</button>
@@ -508,10 +519,12 @@ function showChallenge(){
 }
 function challengeAction(act){
   const C = CHALLENGE; $('challenge').hidden = true;
+  if(trackBy[C.track].locked || act === 'close') return;
+  selectedTrack = C.track; renderTrackPicker();
   if(act === 'watch' && C.dog && C.rider){
     playerPick = {dogId: C.dog, riderId: C.rider};
     $('weather').value = C.weather; lastWeather = C.weather; lastSeed = C.seed;
-    lastEntries = buildField(C.seed).map(e => ({...e}));
+    lastEntries = buildField(C.seed).map(e => ({...e})); lastTrack = C.track;
     renderTeamSelect();
     $('seed').value = C.seed; seedTyped = true; REPLAY.keepSeed = String(C.seed);   // then GO = race this seed yourself
     startReplay({shared: true});
