@@ -1298,3 +1298,4 @@ body:not(.racing).opts-open .controls label{color:#fff6e0;font-weight:800;text-s
    how-to pill made it taller it sits over the top of the ALOHA circle on phones and swallowed taps there.
    It holds no buttons, so let taps pass through it. */
 .intro-body .intro-top{pointer-events:none}
+#intro{cursor:pointer}   /* tap anywhere on the title enters the game */
