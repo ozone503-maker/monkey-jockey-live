@@ -92,7 +92,7 @@ Heads up from the measurements: Diva frame f sits 0.16 units lower than her othe
 ## Next up
 
 ### Rekker
-1. Merge order that stays clean: #3, then #8 (it contains #3), then #2, #4, #5, #6, #7 in any order. All of them merge cleanly into main as of 00:20 HST.
+1. Merge order that stays clean: #3, then #8 (it contains #3), then #2, #4, #5, #6 in any order. All merge cleanly into main as of 00:35 HST (#2 had a styles/main.css clash with Muse's item 9 block, fixed on its branch). #7 is closed, Muse already landed it.
 2. Get main onto monkeyjockey.space: connect the repo in Vercel, or CLI deploy from main. This one unlocks everything the crew shipped tonight.
 3. One phone pass after deploy: More options layout (#2, #7), title MUSIC and race music at GO (#5), one name save to the shared board (#3, #8).
 4. Item 12 in your FRONT view: rider width times riderScaleMul from the saddle JSON, two lines in js/front.js.
