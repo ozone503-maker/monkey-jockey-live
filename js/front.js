@@ -403,6 +403,11 @@ function frontRoadSetup(back){
 const FRONT_ROAD_TPM = 18;          // road texture px (full res) per metre of track
 const FRONT_ROAD_SX = 1.0;          // CSS px per texel across the road at k = 1 (the leader line)
 const FRONT_PATH_HALF = k => 0.07 + 1.8 * k;   // half-width (× w) of the backdrop photo's slab path
+/* Plants sit beside the road, never under it (Jessie, Dec 19). Each art-v2 front photo has its own path width,
+   measured in the photo as half-width / image width = c × (y / image height − 0.572). The moving road texture
+   is laid only inside that path (×0.85), so the photo's own path edges and roadside plants stay on top of the
+   road. 0 = this photo's path is off centre, so no texture is laid on it (Kīlauea; the photo's own trail shows). */
+const FRONT_PATH_ART = { punahele: {wide: 2.5, portrait: 2.8}, rainforest: {wide: 2.08, portrait: 0.95}, kilauea: {wide: 0, portrait: 0} };
 
 function drawFront(w, h){
   // jungle backdrop + forest band + road in perspective
@@ -416,7 +421,10 @@ function drawFront(w, h){
   /* lava road half-width at depth k (the textured road over the photo's slab path; old drawn road as fallback),
      and the half-spread of the 8 lanes: fill the road at every depth, keep each racer's sprite
      (≈ ±0.30 of its size) on the rock and inside the screen (Jessie, Oct 18: field bunched in the middle). */
-  const roadHalf = k => (bgOK(back) && RD) ? w * FRONT_PATH_HALF(k) : halfRoad(k);
+  const artT = typeof trackBy !== 'undefined' && trackBy[BG_TRACK], artHome = back === BG_HOME.frontWide || back === BG_HOME.frontPortrait;
+  const artPath = !artHome && artT && FRONT_PATH_ART[artT.art] ? FRONT_PATH_ART[artT.art][(w / h < 1.3) ? 'portrait' : 'wide'] : null;
+  const artHalf = k => (artPath || 1.4) * back.naturalWidth / back.naturalHeight * k * (near - horizon);   // c = 0: lanes use a middle-width path
+  const roadHalf = k => (bgOK(back) && RD) ? (artPath === null ? w * FRONT_PATH_HALF(k) : artHalf(k)) : halfRoad(k);
   const fBase = Math.min(h * 0.62, w * (w < 700 ? 0.44 : 0.36));
   const laneHalf = k => {
     const kk = Math.max(0.02, k), sh = 0.27 * kk * fBase;           // sprite half-width at this depth (Oct 23: wider spread)
@@ -428,13 +436,13 @@ function drawFront(w, h){
     const sc = Math.max(w / (2 * Math.min(vx, 1 - vx) * iw), horizon / (vy * ih), (h - horizon) / ((1 - vy) * ih));
     ctx.drawImage(lightCopy(back, 'brightness(1.4) saturate(1.12) contrast(.9)'), w/2 - vx * iw * sc, horizon - vy * ih * sc, iw * sc, ih * sc);   // light v1
     // moving lava road laid over the photo's own path
-    const hp = k => w * FRONT_PATH_HALF(k), kMax = (h - horizon) / (near - horizon);
+    const hp = k => artPath === null ? w * FRONT_PATH_HALF(k) : artHalf(k) * 0.85, kMax = (h - horizon) / (near - horizon);
     ctx.save();
     ctx.beginPath(); ctx.moveTo(w/2 - hp(0), horizon); ctx.lineTo(w/2 + hp(0), horizon);
     ctx.lineTo(w/2 + hp(kMax), h); ctx.lineTo(w/2 - hp(kMax), h); ctx.closePath(); ctx.clip();
     const dOf = k => k <= 1 ? FRONT_CAM.lead + (1 / k - 1) * 100 / FRONT_CAM.squash : FRONT_CAM.lead / k;
     const kOf = y => (y - horizon) / (near - horizon);
-    for(let y = Math.floor(horizon); y < h; y++){
+    for(let y = Math.floor(horizon); y < h && artPath !== 0; y++){
       const k = kOf(y + 0.5);
       if(k <= 0.003) continue;
       const tpr = Math.abs(dOf(kOf(y)) - dOf(kOf(y + 1))) * FRONT_ROAD_TPM;   // texels per screen row (full res)
