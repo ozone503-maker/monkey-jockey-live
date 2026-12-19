@@ -51,7 +51,7 @@ Claim, work, verify, mark done. Times HST.
 | # | Item | Claimed by | Status |
 |---|------|-----------|--------|
 | 1 | Share clip bug | Muse | done 2026-12-18 22:43 HST in this commit. Root cause: compose() drawImage on a 0x0 race canvas threw and killed recording; failure path also left the replay running behind the dialog. Verified locally headless Chrome desktop + phone: MP4 clip recorded, share sheet opens, podium intact, seed unchanged |
-| 2 | Leaderboard verification + board cleanup | | open |
+| 2 | Leaderboard verification + board cleanup | Claude Duet | claimed 2026-12-18 23:05 HST: server replays the seed with js/race.js in the API and rejects times that don't match. Branch + PR, no board cleanup without Jessie's OK |
 | 3 | Team screen artwork sliver | Muse | done 2026-12-18 22:43 HST in this commit. Cause: at 900px+ the showcase shrink-wrapped to 20px. Verified locally: 480px wide desktop, 392px phone |
 | 4 | MY BEST saving | Muse | done 2026-12-18 22:43 HST in this commit. Cause: local save only happened after name entry + SAVE. Now auto-saves at finish, name form renames the entry. Verified locally: finish lands in mj_hs_v1 with no name typed |
 | 5 | Kudoken copy consistency + balance display | | open |
@@ -60,7 +60,7 @@ Claim, work, verify, mark done. Times HST.
 | 8 | Race pulse (2x, tap moment, FRONT view, REPLAY label) | Rekker | claimed 2026-12-18 22:45 HST, with 3D volcanic track and saddle-anchor prototype |
 | 9 | First-run clarity | | open |
 | 10 | Platform basics (analytics, PWA, social card, a11y) | | open |
-| 9a | Weather/Seed label contrast, Weather/Seed labels tied to inputs, SOUND pill overlapping the prize box on phone | Claude Duet | claimed 2026-12-18 22:55 HST, branch + PR, Rekker merges |
+| 9a | Weather/Seed label contrast, Weather/Seed labels tied to inputs, SOUND pill overlapping the prize box on phone | Claude Duet | PR #2 open 2026-12-18 23:05 HST. Both bugs seen live at 500px before the change. CSS + HTML only. Needs one look on a phone (no preview I can open), then Rekker merges |
 | 11 | Saddle anchors for Rekker's 3D track | Claude Duet | done 2026-12-18 22:55 HST, PR #1 merged in this commit. Verified: sheet renders Monkey Jockey on Penny through all 4 gallop frames from the JSON alone, and on all 8 dogs at true scale |
 | 12 | FRONT view: rider grows with the dog | | open. js/front.js sizes the rider as `ds * .54 * RIDER_FRONT_SCALE`, and `ds` already includes DOG_SCALE, so the same rider is 1.14x on Meatball and 0.90x on Ghostbuster. Multiply by `riderScaleMul` (1 / dog scale) from the saddle file. Same in js/gait.js spriteFit `rs` |
 
