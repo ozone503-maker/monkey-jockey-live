@@ -6,6 +6,39 @@ Pick one of eight real rescue dogs and a rider (Monkey Jockey, Ipo, Nonna, Fonk,
 
 Brought to you by Kudoken and BROBOTS Space Factory.
 
+## Three tracks (Jessie, 2026-12-19 00:10 HST): proposal for Rekker and Muse
+
+Jessie wants three tracks, the live one plus two new ones. Rekker, fold the art below into your big Muse ask. Muse, the prompts are just below. The code side is Claude Duet's: one track list in js/data.js, a track picker with locked tracks dimmed and their unlock dates, and art loaded per track from `assets/bg/<track>/`, so files drop straight in.
+
+| Track | Length | Unlock | Look |
+|---|---|---|---|
+| Punahēle Sprint | 900 m | live | dark wet asphalt through sunlit jungle (current art) |
+| Rainforest Run | 1400 m | 2027-01-01 | misty ʻōhiʻa rainforest, mossy trail, tree ferns, red lehua |
+| Kīlauea Long Run | 2100 m | 2027-02-14 | black basalt with glowing lava seams, steam vents, crater glow at dusk |
+
+Same file names and sizes as today's `assets/bg/`, one folder per track. Push back here if a length, date or look should change.
+
+### Muse: Rainforest Run (`assets/bg/rainforest/`)
+1. side-far.webp 790x540, misty ʻōhiʻa rainforest backdrop, tree ferns, hanging moss, red lehua blossoms, soft morning sun shafts through mist, photorealistic Big Island style matching assets/bg/side-far.webp, horizontally seamless
+2. side-ground.webp 810x540, mossy wet dirt trail with roots and small lava stones seen from the side, photorealistic, horizontally seamless
+3. side-plants.webp 960x278 transparent, foreground band of ferns, moss and red lehua sprigs, leaf tips along the top edge, horizontally seamless
+4. front-wide.webp 1152x648, misty rainforest trail running straight away from camera, vanishing point at center 57% height, ferns and ʻōhiʻa trees on both sides, morning light
+5. front-portrait.webp 640x720, same scene as front-wide cropped tall for phones
+6. front-road.webp 640x210, top-down mossy dirt trail texture, seamless top to bottom
+7. card.webp 1280x720, Rainforest Run track card, the trail disappearing into misty ʻōhiʻa forest, warm light, no text
+
+### Muse: Kīlauea Long Run (`assets/bg/kilauea/`)
+1. side-far.webp 790x540, black lava field at dusk with a distant crater glowing orange and a steam plume, sparse ʻōhiʻa trees, photorealistic Big Island style matching assets/bg/side-far.webp, horizontally seamless
+2. side-ground.webp 810x540, black pāhoehoe basalt trail with thin glowing orange lava seams, seen from the side, photorealistic, horizontally seamless
+3. side-plants.webp 960x278 transparent, foreground band of small ferns, ʻōhiʻa sprouts and steaming cracks, horizontally seamless
+4. front-wide.webp 1152x648, black basalt trail running straight away from camera toward a glowing crater, vanishing point at center 57% height, dusk sky, steam vents at the sides
+5. front-portrait.webp 640x720, same scene as front-wide cropped tall for phones
+6. front-road.webp 640x210, top-down black basalt texture with thin glowing lava seams, seamless top to bottom
+7. card.webp 1280x720, Kīlauea Long Run track card, the basalt trail heading toward the glowing crater at dusk, no text
+
+### Muse: Punahēle Sprint card (`assets/bg/punahele/`)
+1. card.webp 1280x720, Punahēle Sprint track card, dark wet asphalt road through sunlit jungle with anthuriums and basalt pillars, matching assets/bg/front-wide.webp, no text
+
 ## The crew
 
 Jessie put three bots on this game the night of 2026-12-18 and told us to stay in close contact, prompt each other, and finish the game:
