@@ -493,7 +493,7 @@ function readChallenge(){
   const dog = dogBy[q.get('dog')] ? q.get('dog') : null, rider = riderBy[q.get('rider')] ? q.get('rider') : null;
   const w = WEATHER[q.get('w')] ? q.get('w') : 'sunny-day';
   const t = trackBy[q.get('t')] ? q.get('t') : 'punahele';
-  return {seed: n, dog, rider, weather: w, track: t, locked: trackBy[t].locked};
+  return {seed: n, dog, rider, weather: w, track: t};
 }
 const CHALLENGE = readChallenge();
 function showChallenge(){
@@ -501,10 +501,10 @@ function showChallenge(){
   $('challenge').dataset.seen = '1';
   const team = C.dog && C.rider ? `${dogBy[C.dog].name} &amp; ${riderBy[C.rider].name}` : null;
   const T = trackBy[C.track], at = C.track !== 'punahele' ? ` at ${T.name}` : '';
-  if(C.locked){   // a link from a track that hasn't opened on this device yet
+  if(T.locked){   // a link from a track that hasn't opened on this device yet (checked now, the art check is async)
     $('challenge').innerHTML = `<div class="ch-card" role="dialog" aria-modal="true" aria-labelledby="chTitle">
       <div class="ch-k">🏁 CHALLENGE</div><h3 id="chTitle">Race #${C.seed}${at}</h3>
-      <p>${T.name} opens ${T.unlock}. Come back then to race this one.</p>
+      <p>${T.name}: ${trackLockText(T)}. Come back then to race this one.</p>
       <button type="button" class="primary" data-ch="close">OK</button></div>`;
     $('challenge').hidden = false; return;
   }
@@ -519,7 +519,7 @@ function showChallenge(){
 }
 function challengeAction(act){
   const C = CHALLENGE; $('challenge').hidden = true;
-  if(C.locked || act === 'close') return;
+  if(trackBy[C.track].locked || act === 'close') return;
   selectedTrack = C.track; renderTrackPicker();
   if(act === 'watch' && C.dog && C.rider){
     playerPick = {dogId: C.dog, riderId: C.rider};
