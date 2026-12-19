@@ -1258,3 +1258,8 @@ body:not(.racing):not(.podium-open) .mute{background:rgba(255,246,224,.4)!import
     padding:3px 8px;font-size:10px;min-height:26px;gap:4px;
   }
 }
+
+/* ---- daily race (Dec 18 2026, board item 7): lives in More options next to Weather/Seed ---- */
+.ctl-daily{flex-wrap:wrap;justify-content:center}
+.ctl-daily .daily-streak{font:700 12px system-ui;color:#fff6e0;width:100%;text-align:center}
+body:not(.opts-open) .ctl-daily,body.racing .ctl-daily{display:none}
