@@ -296,12 +296,6 @@ function drawSide(w,h){
     grass.addColorStop(0,'#2d5533'); grass.addColorStop(1,'#4d6b3e');
     ctx.fillStyle=grass; ctx.fillRect(0,horizon,w,roadTop-horizon+34);
   }
-  // mid layer (art-v2 side-mid, when the track has one): plants between the far backdrop and the track,
-  // medium parallax; its transparent bottom tucks under the running surface drawn next
-  if(bgOK(BG.sideMid)){
-    const mh = roadTop * 0.9;
-    bgTile(lightCopy(BG.sideMid,'brightness(1.12) saturate(1.05)'), roadTop - mh*0.78, mh, scr*0.5, w);
-  }
   // running surface: cracked lava rock, scrolls 1:1 with the track
   if(bgOK(BG.sideGround)){
     bgTile(lightCopy(BG.sideGround,'brightness(1.65) saturate(1.05) contrast(.92)'), roadTop, h-roadTop, scr, w);
@@ -321,6 +315,13 @@ function drawSide(w,h){
   } else {
     ctx.strokeStyle='#3a4a40'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(0,roadTop); ctx.lineTo(w,roadTop); ctx.stroke();
+  }
+  // mid layer (art-v2 side-mid, when the track has one): plants beside the far edge of the track, medium parallax.
+  // Drawn AFTER the running surface with their base a few px onto it, so the plants stand on the road's edge
+  // and the road never sits on top of them (Jessie, Dec 19: otherwise the road looks raised).
+  if(bgOK(BG.sideMid)){
+    const mh = roadTop * 0.9;
+    bgTile(lightCopy(BG.sideMid,'brightness(1.12) saturate(1.05)'), roadTop + 6 - mh*0.78, mh, scr*0.5, w);
   }
   if(typeof fxGround === 'function') fxGround('side', w, h, roadTop, scr);   // track effects: lava, wet road (js/trackfx.js)
   if(bgOK(BG.sideFar)) sideFringe(w, roadTop, scr*0.25, sS);   // side-edge v1: jungle overlaps the track's far edge
