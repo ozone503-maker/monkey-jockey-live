@@ -68,7 +68,7 @@ function showResults(){
     F.map(r => `<li class="${r.entrantId === PLAYER_ID ? 'you' : ''}"><img src="${faceFor('riders', r.rider.id)}" alt=""><strong>${r.dog.name}</strong> + ${r.rider.name} <span class="off-t">${r.finish.toFixed(3)}s</span></li>`).join('') + '</ol>';
   setTimeout(()=>{ try{ $('results').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }, 400);
   podFit(); setTimeout(podFit, 120);
-  if(!isReplay && typeof hsOnFinish === 'function') hsOnFinish();   // high scores: name entry (js/highscores.js); replays never save
+  if(!isReplay && typeof hsOnFinish === 'function' && sim.track.id === 'punahele') hsOnFinish();   // high scores: name entry (js/highscores.js); replays never save; boards are Punahēle only until each track has its own
   if(!isReplay && typeof dailyOnFinish === 'function') dailyOnFinish();   // daily race streak (js/daily.js)
   if(isReplay) endReplayUI();
 }
