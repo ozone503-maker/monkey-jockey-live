@@ -54,11 +54,12 @@ function showResults(){
   $('results').innerHTML =
     `<div class="confetti" aria-hidden="true">${'<i></i>'.repeat(18)}</div>
     <div class="vic-head">${isReplay ? '<div class="vic-replay">▶ Replay, same race, nothing changes</div>' : ''}<h2><span class="vh-team">${a.dog.name} + ${a.rider.name}</span> <span class="vh-win">win</span></h2>${photo}
-      <div class="vic-you${mine === 1 ? ' won' : ''}">${mine === 1 ? 'You won!' : `You finished ${ORD(mine)}`}<span class="vic-kdu"><span class="kd-coin" aria-hidden="true">K</span>${KDU_PRIZE[mine] || KDU_PLAY} KDU</span></div></div>
+      <div class="vic-you${mine === 1 ? ' won' : ''}">${mine === 1 ? 'You won!' : `You finished ${ORD(mine)}`}<span class="vic-kdu"><span class="kd-coin" aria-hidden="true">K</span>${KDU_PRIZE[mine] || KDU_PLAY} play KDU</span></div></div>
     <div class="podium"><div class="pod-lights" aria-hidden="true"></div>${b ? podiumCard(b, 2) : ''}${podiumCard(a, 1)}${c ? podiumCard(c, 3) : ''}</div>
     ${(()=>{ const w = walletAward(mine, String(typeof lastSeed!=="undefined"?lastSeed:"")+":"+F.map(r=>r.entrantId).join(",")+":"+(window.__mjRaceN||0));
-      return w ? `<div class="pod-note pod-wallet"><span class="pw-gain"><span class="kd-coin" aria-hidden="true">K</span><b>+${w.amt} play KDU</b></span><span>Balance <b>${w.bal}</b> play KDU, ${MJW.short()}</span><span>Play money, real Kudoken payouts coming soon</span></div>`
-        : `<div class="pod-note pod-wallet"><span>Sync your wallet to earn Kudoken</span><div class="mj-wallet">${walletSlotHTML()}</div></div>`; })()}
+      return `<div class="pod-note pod-wallet"><span class="pw-gain"><span class="kd-coin" aria-hidden="true">K</span><b>+${w.amt} play KDU</b></span><span>Balance <b>${w.bal}</b> play KDU${MJW.addr ? ', ' + MJW.short() : ''}</span>` +
+        (MJW.addr ? `<span>Real Kudoken payouts coming soon</span>`
+                  : `<span>Earn play KDU now, sync a wallet later to claim. Real Kudoken payouts coming soon</span><div class="mj-wallet">${walletSlotHTML()}</div>`) + `</div>`; })()}
     <div class="res-actions"><button type="button" class="primary" data-act="watch">▶ Watch replay</button>
       <button type="button" class="primary share" data-act="share">Share clip</button>
       <button type="button" class="secondary" data-act="team">Change team</button>
@@ -68,6 +69,7 @@ function showResults(){
   setTimeout(()=>{ try{ $('results').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }, 400);
   podFit(); setTimeout(podFit, 120);
   if(!isReplay && typeof hsOnFinish === 'function') hsOnFinish();   // high scores: name entry (js/highscores.js); replays never save
+  if(!isReplay && typeof dailyOnFinish === 'function') dailyOnFinish();   // daily race streak (js/daily.js)
   if(isReplay) endReplayUI();
 }
 
