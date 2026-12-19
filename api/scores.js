@@ -1,4 +1,4 @@
-/* GET  /api/scores[?dog=ID&rider=ID] -> {enabled, top:[10 fastest], duos:[best per dog+rider], duo?:[top 10 for that duo]}
+/* GET  /api/scores[?dog=ID&rider=ID] -> {enabled, day, top:[10 fastest], duos:[best per dog+rider], daily:[top 10 of today's daily race], duo?:[top 10 for that duo]}
    POST /api/scores {name, dog, rider, time, seed, weather, ticket} -> {ok, rank, duoRank, entry}; time is re-checked by replaying the seed (api/_verify.js)
    Not configured (no Redis env) -> {enabled:false}; the game falls back to the per-phone board. See api/_scores.js. */
 'use strict';
@@ -18,11 +18,13 @@ module.exports = async function handler(req, res){
 
 async function getBoard(req, res){
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
-  const cmds = [['ZRANGE', S.P + 'all', '0', '9'], ['HVALS', S.P + 'best']];
+  const today = S.dailyDay(0);
+  const cmds = [['ZRANGE', S.P + 'all', '0', '9'], ['HVALS', S.P + 'best'], ['ZRANGE', S.P + 'daily:' + today, '0', '9']];
   const one = S.DOG_IDS.includes(q.dog) && S.RIDER_IDS.includes(q.rider);
   if(one) cmds.push(['ZRANGE', S.P + 'duo:' + q.dog + '|' + q.rider, '0', String(S.KEEP_DUO - 1)]);
-  const [top, best, duo] = await S.redis(cmds);
-  const out = {enabled: true,
+  const [top, best, daily, duo] = await S.redis(cmds);
+  const out = {enabled: true, day: today,
+    daily: (daily || []).map(S.parse).filter(Boolean).map(S.pub),
     top: (top || []).map(S.parse).filter(Boolean).map(S.pub),
     duos: (best || []).map(S.parse).filter(Boolean).sort((a, b) => a.time - b.time).map(S.pub)};
   if(one) out.duo = (duo || []).map(S.parse).filter(Boolean).map(S.pub);
@@ -53,6 +55,9 @@ async function postScore(req, res){
   ]);
   const pb = S.parse(prevBest);
   if(!pb || e.time < pb.time) await S.redis([['HSET', S.P + 'best', duoField, m]]);
+  // today's daily race gets its own board (TODAY tab), kept 3 days
+  if(v.daily){ const dk = S.P + 'daily:' + v.daily;
+    await S.redis([['ZADD', dk, String(e.time), m], ['ZREMRANGEBYRANK', dk, String(S.KEEP_ALL), '-1'], ['EXPIRE', dk, String(3 * 86400)]]); }
   return S.send(res, 200, {ok: true, entry: S.pub(e),
     rank: rank === null || rank === undefined ? null : rank + 1,
     duoRank: duoRank === null || duoRank === undefined ? null : duoRank + 1});

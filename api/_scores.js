@@ -132,5 +132,5 @@ function validate(b){
 }
 
 module.exports = {DOG_IDS, RIDER_IDS, T_MIN, T_MAX, NAME_MAX, KEEP_ALL, KEEP_DUO, RL_MAX, RL_WINDOW, P,
-  SEED_RL_MAX, TICKET_TTL, ticketFor, ticketCheck, dailySeed, dailyMatch,
+  SEED_RL_MAX, TICKET_TTL, ticketFor, ticketCheck, dailyDay, dailySeed, dailyMatch,
   cleanName, isRude, cfg, redis, allowedOrigin, send, readBody, clientKey, parse, pub, validate};

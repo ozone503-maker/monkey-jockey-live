@@ -196,6 +196,8 @@ function hsRenderBoard(){
   let body;
   if(HS_TAB === 'duos') body = (HS_TAB === 'duos' && !loading ? note : '') + hsList(src.duos, 'No times yet. Race and save your name!');
   else if(HS_TAB === 'all') body = (!loading ? note : '') + hsList(src.top, 'No times yet. Race and save your name!');
+  else if(HS_TAB === 'daily') body = shared ? hsList(sh.daily || [], "No times yet today. Tap TODAY'S RACE, race it, and save your name!")
+    : (!loading ? '<p class="hs-note">The daily board needs the shared board, which is offline right now.</p>' : '');
   else body = `<h4 class="hs-h">Top 10 on this phone</h4>${hsList(loc.top, 'No saved times on this phone yet.')}
     <h4 class="hs-h">Best per duo</h4>${hsList(loc.duos, '—')}`;
   if(loading && HS_TAB !== 'mine') body = note;
@@ -203,7 +205,7 @@ function hsRenderBoard(){
   el.innerHTML = `<div class="sh-card hs-card" role="dialog" aria-modal="true" aria-label="High scores">
     <button type="button" class="sh-x" data-hs="close" aria-label="Close">✕</button>
     <div class="ch-k">PUNAHĒLE SPRINT, 900 m</div><h3>🏆 HIGH SCORES</h3>
-    <div class="hs-tabs" role="tablist">${tab('duos', 'TOP DUOS')}${tab('all', 'EVERYONE')}${tab('mine', 'MY BEST')}</div>
+    <div class="hs-tabs" role="tablist">${tab('daily', 'TODAY')}${tab('duos', 'TOP DUOS')}${tab('all', 'EVERYONE')}${tab('mine', 'MY BEST')}</div>
     <div class="hs-body">${body}</div></div>`;
 }
 function hsOpenBoard(tab){
