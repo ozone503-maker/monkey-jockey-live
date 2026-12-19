@@ -3,21 +3,34 @@
    Uses the self-hosted <kudoken-wallet> element (/kudoken-wallet.js, built from
    ozone503-maker/kudoken-wallet) only to connect an injected wallet (EIP-6963 or
    window.ethereum) or open Coinbase Wallet. Its own UI stays hidden, so no send form.
-   Play money only: a balance per synced address in localStorage. No transfers,
-   no /api/payout. Unsynced players race for free and earn nothing.
+   Play money only: a balance in localStorage, guest first, per synced address
+   after sync. No transfers, no /api/payout. Everyone earns play KDU now;
+   sync a wallet later to claim. Real Kudoken payouts coming soon.
    ============================================================ */
 const MJW = {
   KEY: 'mjWallet', BAL: 'mjPlayKDU:',
   get addr(){ try{ return localStorage.getItem(this.KEY) || ''; }catch(e){ return ''; } },
   set addr(a){ try{ a ? localStorage.setItem(this.KEY, a.toLowerCase()) : localStorage.removeItem(this.KEY); }catch(e){} },
-  bal(a = this.addr){ if(!a) return 0; try{ return +localStorage.getItem(this.BAL + a.toLowerCase()) || 0; }catch(e){ return 0; } },
+  bal(a = this.addr){ a = a || 'guest'; try{ return +localStorage.getItem(this.BAL + a.toLowerCase()) || 0; }catch(e){ return 0; } },
   short(a = this.addr){ return a ? a.slice(0, 6) + '...' + a.slice(-4) : ''; },
   el(){ return document.querySelector('kudoken-wallet'); },
   msg: ''
 };
-/* award the player's team finish to the synced address; null when unsynced */
+/* guest play KDU earned before sync moves to the synced address, once */
+function walletClaimGuest(){
+  const a = MJW.addr; if(!a) return;
+  try{
+    const guest = +localStorage.getItem(MJW.BAL + 'guest') || 0;
+    if(guest > 0){
+      localStorage.setItem(MJW.BAL + a, String(MJW.bal(a) + guest));
+      localStorage.removeItem(MJW.BAL + 'guest');
+    }
+  }catch(e){}
+}
+/* award the player's team finish: guest balance unsynced, address balance synced */
 function walletAward(place, raceKey){
-  const a = MJW.addr; if(!a) return null;
+  walletClaimGuest();
+  const a = MJW.addr || 'guest';
   const amt = KDU_PRIZE[place] || KDU_PLAY;
   const done = 'mjPlayKDUrace:' + a;
   try{
@@ -30,12 +43,14 @@ function walletAward(place, raceKey){
 function walletSlotHTML(){
   const a = MJW.addr;
   if(a) return `<div class="mjw on"><span class="kd-coin" aria-hidden="true">K</span><span class="mjw-addr">${MJW.short(a)}</span><span class="mjw-bal"><b>${MJW.bal(a)}</b> play KDU</span></div>`;
-  return `<button type="button" class="mjw-btn" data-wallet="sync"><span class="kd-coin" aria-hidden="true">K</span>Sync your wallet</button>` +
+  return `<span class="mjw"><span class="kd-coin" aria-hidden="true">K</span><span class="mjw-bal"><b>${MJW.bal()}</b> play KDU</span></span>` +
+    `<button type="button" class="mjw-btn" data-wallet="sync">Sync wallet to claim</button>` +
     (MJW.msg ? `<div class="mjw-msg">${MJW.msg}</div>` : '');
 }
 function walletRender(){
+  walletClaimGuest();
   document.querySelectorAll('.mj-wallet').forEach(s => s.innerHTML = walletSlotHTML());
-  document.querySelectorAll('.race-sub').forEach(s => s.textContent = MJW.addr ? 'win up to 100 Kudoken' : 'sync to win up to 100 Kudoken');
+  document.querySelectorAll('.race-sub').forEach(s => s.textContent = 'earn up to 100 play KDU');
 }
 async function walletSync(rdns){
   MJW.msg = ''; const el = MJW.el();
@@ -53,7 +68,7 @@ function walletPicker(show){
   let s = document.getElementById('walletSheet');
   if(!show){ if(s) s.hidden = true; return; }
   if(!s){ s = document.createElement('div'); s.id = 'walletSheet'; s.className = 'mjw-sheet'; document.body.appendChild(s); }
-  s.innerHTML = `<div class="mjw-card"><h3>Sync your wallet</h3><p>No wallet found in this browser. Open Monkey Jockey in Coinbase Wallet, or in a browser with MetaMask.</p>
+  s.innerHTML = `<div class="mjw-card"><h3>Sync wallet to claim</h3><p>Your play KDU is saved on this device either way. No wallet found in this browser. Open Monkey Jockey in Coinbase Wallet, or in a browser with MetaMask.</p>
     <button type="button" class="mjw-btn" data-wallet="cb">Open in Coinbase Wallet</button><button type="button" class="mjw-x" data-wallet="close">Not now</button></div>`;
   s.hidden = false;
 }
