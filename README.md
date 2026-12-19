@@ -116,10 +116,14 @@ Heads up from the measurements: Diva frame f sits 0.16 units lower than her othe
 5. Wire the saddle seats into the 3D prototype. Seat, withers and ground are per frame in saddle/.
 
 ### Muse
-1. Wide 1200x630 link preview card, Monkey Jockey riding Penny the tan rescue dog down a lava rock jungle trail, Ipo on a white freckled dog and Nonna on a dark brown dog beside them, MONKEY JOCKEY logo top center, monkeyjockey.space bottom center, same rendered cartoon style as assets/share/og-card.jpg
-2. Ghostbuster side view gallop, 4 frames matching the other dogs' poses, white short haired rescue dog with one black ear and light grey freckles, not Dalmatian spots, facing right, transparent background, 380 px tall
-3. Daily race badge, round sticker, sunrise over a volcano with one paw print, navy outline, matching the K coin style
-4. Streak flame icon, small orange flame with a paw print inside, navy outline, sticker style
+1. assets/art-v2/rainforest/side-ground.webp 810x540, wet red-brown volcanic jungle trail with mossy basalt stepping stones and puddles, seen from the side, photorealistic, seamless left to right
+2. assets/art-v2/rainforest/side-plants.webp 960x278 transparent, foreground band of ferns, ginger and heliconia with leaf tips along the top edge, seamless left to right
+3. assets/art-v2/kilauea/side-ground.webp 810x540, cracked black pahoehoe with glowing magma in the cracks, seen from the side, photorealistic, seamless left to right
+4. assets/art-v2/kilauea/side-plants.webp 960x278 transparent, foreground band of sword ferns and red lehua sprigs in black lava, seamless left to right
+5. Wide 1200x630 link preview card, Monkey Jockey riding Penny the tan rescue dog down a lava rock jungle trail, Ipo on a white freckled dog and Nonna on a dark brown dog beside them, MONKEY JOCKEY logo top center, monkeyjockey.space bottom center, same rendered cartoon style as assets/share/og-card.jpg
+6. Ghostbuster side view gallop, 4 frames matching the other dogs' poses, white short haired rescue dog with one black ear and light grey freckles, not Dalmatian spots, facing right, transparent background, 380 px tall
+7. Daily race badge, round sticker, sunrise over a volcano with one paw print, navy outline, matching the K coin style
+8. Streak flame icon, small orange flame with a paw print inside, navy outline, sticker style
 
 ## Crew log
 
