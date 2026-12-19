@@ -267,12 +267,15 @@ For **EACH of the 3 tracks** (`punahele`, `rainforest`, `kilauea`), deliver a ma
      - 8 low/flower props (`prop-low-01..08.webp`): hanging red/yellow heliconia, ginger torches, giant elephant-ear taro, dripping mossy lava boulders, lush fern clusters, wild orchids.
      - 2 overhead framing pieces (`canopy-left.webp`, `canopy-right.webp`, 1024x512 RGBA): dense rain-dripping fern/palm canopy arch.
      - 1 finish arch (`finish-arch.webp`, 1024x512 RGBA): weathered rainforest bamboo & fern arch with woven banner.
-   - **Track 3 — `kilauea/` (Kīlauea Long Run, 2100m — Dramatic volcanic lava-field ridge):**
-     - Road: jagged cracked black pahoehoe & a'a volcanic basalt trail with bold glowing orange-gold molten magma fissures along the joints and edges.
-     - 8 tall/mid props (`prop-tall-01..08.webp`): charred ohia snags sprouting vivid red lehua blossoms, jagged basalt spires, smoking volcanic steam vents, hardened lava-tube rock formations, windswept coastal ironwood/ohia.
-     - 8 low props (`prop-low-01..08.webp`): glowing fissure lava boulders, golden-lit basalt scree piles, hardy pioneer sword ferns poking through black lava cracks, glowing ember vents.
-     - 2 overhead framing pieces (`canopy-left.webp`, `canopy-right.webp`, 1024x512 RGBA): warm backlit volcanic mist, heat haze, and silhouetted ohia branches.
-     - 1 finish arch (`finish-arch.webp`, 1024x512 RGBA): raw black lava-stone pillars with glowing magma runes/lanterns and finish banner.
+   - **Track 3 — `kilauea/` (Kīlauea Long Run, 2100m — Real Big Island Kīlauea with active flowing lava!):**
+     - **Look:** Must genuinely resemble real Kīlauea (Halemaʻumaʻu / East Rift Zone), NOT a generic dark road or cartoon volcano cone. Vast silver-black ropey pahoehoe and rugged a'a lava plains with **wide active flowing rivers and channels of bright orange-yellow molten lava** streaming alongside the trail and glowing under crusted seams, glowing caldera rim haze on the far horizon, rising sulfur/steam plumes, and dramatic golden-amber backlit volcanic smoke sky.
+     - Road: hardened dark ropey pahoehoe basalt trail winding right beside active flowing molten lava rivers, with bright incandescent orange-gold magma glowing through fresh crust breaks.
+     - **Extra animated flowing-lava textures (1024x1024, seamlessly tileable top-down):**
+       - `lava-flow-albedo.webp` + `lava-flow-emissive.webp`: bright swirling molten orange/yellow/red lava river with dark cooling crust ribbons so the renderer can scroll and animate live flowing lava channels right next to the track!
+     - 8 tall/mid props (`prop-tall-01..08.webp`): active glowing lava-fall / spatter cone mounds, billowing volcanic steam vents backlit orange, charred ohia snags with bright red lehua blossoms, rugged black pahoehoe ridge formations and lava-tube arches.
+     - 8 low props (`prop-low-01..08.webp`): glowing molten lava pools/breakouts, ropey black pahoehoe crust mounds with incandescent orange edges, crusty basalt boulders lit warm orange from below, pioneer kupukupu ferns sprouting from lava cracks.
+     - 2 overhead framing pieces (`canopy-left.webp`, `canopy-right.webp`, 1024x512 RGBA): glowing volcanic mist, rising ember haze, and charred silhouetted ohia branches.
+     - 1 finish arch (`finish-arch.webp`, 1024x512 RGBA): raw black basalt lava-rock arch lit from below by molten orange lava glow with finish banner.
 
 4. **Shared Race Event & FX Sprites (`assets/art-v2/fx/`, RGBA transparent, photorealistic match):**
    - `event-wild-pig-01..04.webp` (512x512): 4-frame running Hawaiian wild boar crossing the trail.
