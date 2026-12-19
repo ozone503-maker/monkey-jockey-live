@@ -1,5 +1,5 @@
 /* GET  /api/scores[?dog=ID&rider=ID] -> {enabled, top:[10 fastest], duos:[best per dog+rider], duo?:[top 10 for that duo]}
-   POST /api/scores {name, dog, rider, time, seed, weather} -> {ok, rank, duoRank, entry}; time is re-checked by replaying the seed (api/_verify.js)
+   POST /api/scores {name, dog, rider, time, seed, weather, ticket} -> {ok, rank, duoRank, entry}; time is re-checked by replaying the seed (api/_verify.js)
    Not configured (no Redis env) -> {enabled:false}; the game falls back to the per-phone board. See api/_scores.js. */
 'use strict';
 const S = require('./_scores');
@@ -36,6 +36,10 @@ async function postScore(req, res){
   const rl = S.P + 'rl:' + S.clientKey(req);
   const [n] = await S.redis([['INCR', rl], ['EXPIRE', rl, String(S.RL_WINDOW), 'NX']]);
   if(n > S.RL_MAX) return S.send(res, 429, {error: 'slow down'});
+  // board item 13: each handed-out seed goes on the board once
+  const used = S.P + 'tk:' + v.seed;
+  const [fresh] = await S.redis([['SET', used, '1', 'NX', 'EX', String(S.TICKET_TTL)]]);
+  if(fresh !== 'OK') return S.send(res, 409, {error: 'used'});
   const e = v.entry, m = JSON.stringify(e), duoField = e.dog + '|' + e.rider, duoKey = S.P + 'duo:' + duoField;
   const [, , rank, , , duoRank, , prevBest] = await S.redis([
     ['ZADD', S.P + 'all', String(e.time), m],
