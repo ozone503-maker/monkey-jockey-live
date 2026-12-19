@@ -1282,4 +1282,3 @@ body:not(.opts-open) .ctl-daily,body.racing .ctl-daily{display:none}
 /* item 7 (Muse on Duet PR #7): daily race also visible on the team screen, not only More options */
 .pk-daily{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .pk-daily .daily-streak{font:700 12.5px system-ui;color:#fff6e0}
-
