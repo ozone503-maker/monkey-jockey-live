@@ -100,6 +100,7 @@
     <h1 class="intro-logo"><img src="assets/logo/mj-wordmark-stacked.svg" alt="Monkey Jockey" width="502" height="308" fetchpriority="high" decoding="async"></h1>
     <div class="intro-top">
     <div class="intro-tag">digital rescue dog racing<br>on a volcano</div>
+    <div class="intro-how">Pick a rescue dog, pick a rider, race 900 m. Same seed, same race, so share your replay and challenge a friend to beat it.</div>
     </div>
     <div class="intro-bot">
     <button id="enterBtn" class="primary intro-cta" aria-label="ALOHA, lets race"><span>ALOHA</span><span>lets race</span></button>
@@ -184,6 +185,7 @@
       </div>
       <div class="pk-step" data-step="0">
         <h4 class="pk-h">Pick your dog</h4>
+        <p class="pk-why">Speed is top pace, Burst is the kick, Stamina holds late. Rain and puddles test Focus.</p>
         <div class="pk-car">
           <button type="button" class="pk-arr prev" aria-label="Previous dog">&#8249;</button>
           <div class="pk-track" id="dogGrid"></div>
@@ -194,6 +196,7 @@
       </div>
       <div class="pk-step" data-step="1" hidden>
         <h4 class="pk-h">Pick your rider</h4>
+        <p class="pk-why">Balance stays on through trouble, Timing finds the opening, Nerve holds when it gets wild.</p>
         <div class="pk-car">
           <button type="button" class="pk-arr prev" aria-label="Previous rider">&#8249;</button>
           <div class="pk-track" id="riderGrid"></div>
@@ -208,6 +211,11 @@
         <div class="yourteam" id="yourTeam"></div>
         <button id="goBtn" class="primary pk-race"><span>RACE</span><span class="race-sub">earn up to 100 play KDU</span></button>
         <div class="pk-edit"><button type="button" data-go="0">Change dog</button><button type="button" data-go="1">Change rider</button></div>
+        <div class="pk-tracks" aria-label="Tracks">
+          <span class="on">Punah&#275;le Sprint, 900 m, racing now</span>
+          <span>Rainforest Run, 1400 m, unlocks January 1, 2027</span>
+          <span>K&#299;lauea Long Run, 2100 m, unlocks February 14, 2027</span>
+        </div>
       </div>
       <div class="pk-prize" aria-label="Kudoken prizes">
         <div class="pk-prize-h">Kudoken prizes</div>
@@ -238,6 +246,7 @@
 
   <div id="results" class="results"></div>
   <div id="rankings" class="rankings"></div>
+  <p class="mood-legend">The word by each rider is their mood. It shifts with the race, and a rider chasing late or fighting trouble digs in for a small push.</p>
   <div class="logbox" id="sysLog">System log appears after race…</div>
   <p class="note">Punahēle Sprint, 900 m, deterministic. Same seed, same team, same race.</p>
 </main>
