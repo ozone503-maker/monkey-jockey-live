@@ -145,7 +145,7 @@ function frontCamState(){
   const om = 3.5;                                          // critically damped follow
   if(dt > 0){ const a = lead - F.ref; F.v += (om*om*a - 2*om*F.v) * dt; F.ref += F.v * dt; }
   if(lead - F.ref > 12) F.ref = lead - 12;                 // never let the leader run off toward the lens
-  const al = 1 - Math.exp(-dt / 0.10);
+  const al = 1 - Math.exp(-dt / 0.03);
   sim.racers.forEach(r => { const q = F.pos[r.entrantId];
     F.pos[r.entrantId] = (q == null || dt === 0 && q == null) ? r.pos : q + (r.pos - q) * al; });
   return F;
@@ -177,7 +177,7 @@ function frontRacer(r, x, y, s, phase){
     ctx.beginPath(); ctx.arc(0, -ds*.33, ds*.19, 0, T); ctx.fill(); ctx.restore(); }
   // rider sits on the back, behind the dog's head
   const im = RIDER_FRONT[r.rider.id];
-  const rw = ds * .54 * (RIDER_FRONT_SCALE[r.rider.id] || 1);
+  const rw = ds * .54 * (RIDER_FRONT_SCALE[r.rider.id] || 1) * (typeof riderScaleMul === 'function' ? riderScaleMul(r.dog.id) : 1);
   if(imgOK(im)){
     const rh = rw * im.naturalHeight / im.naturalWidth;
     ctx.drawImage(riderFrontSoft(r.rider.id, im), -rw/2, -ds*.31 - rh, rw, rh);
@@ -257,7 +257,7 @@ function frontRacerFull(r, x, y, ds, phase, full){
   ctx.globalAlpha = 1;
   // rider (behind the dog): own vertical spring, lean forward on landing, counter-sway
   const im = RIDER_FRONT[r.rider.id];
-  const rw = ds * .54 * (RIDER_FRONT_SCALE[r.rider.id] || 1);
+  const rw = ds * .54 * (RIDER_FRONT_SCALE[r.rider.id] || 1) * (typeof riderScaleMul === 'function' ? riderScaleMul(r.dog.id) : 1);
   if(imgOK(im)){
     const rh = rw * im.naturalHeight / im.naturalWidth;
     ctx.save(); ctx.translate(-st.a * ds * 0.6, -st.y * ds - ds * .31);
@@ -364,7 +364,7 @@ function frontRacerDrawn(r, x, y, s, phase, L){
   ctx.fillStyle = L.chest;
   ctx.beginPath(); ctx.ellipse(0, -ds*.26, ds*.075, ds*.085, 0, 0, T); ctx.fill();
   const im = RIDER_FRONT[r.rider.id];
-  const rw = ds * .54 * (RIDER_FRONT_SCALE[r.rider.id] || 1);
+  const rw = ds * .54 * (RIDER_FRONT_SCALE[r.rider.id] || 1) * (typeof riderScaleMul === 'function' ? riderScaleMul(r.dog.id) : 1);
   if(imgOK(im)){
     const rh = rw * im.naturalHeight / im.naturalWidth;
     ctx.drawImage(im, -rw/2, -ds*.34 - rh*.93, rw, rh);
@@ -508,14 +508,17 @@ function drawFront(w, h){
       ctx.textBaseline = 'alphabetic';
     }
   }
-  // racers, far → near
+  // racers, far → near (item #8: visual front-to-back depth & draw order strictly match live standings)
   const base = fBase;
-  // smoothed depth per racer (low-pass), draw order with hysteresis (no flicker when two racers' depths cross)
-  const list = sim.racers.map(r => ({r, d: cam - F.pos[r.entrantId]}));
-  const prev = F.order;
-  list.sort((a, b) => { const ia = prev.indexOf(a.r.entrantId), ib = prev.indexOf(b.r.entrantId);
-    if(ia >= 0 && ib >= 0 && Math.abs(a.d - b.d) < 0.6) return ia - ib;
-    return b.d - a.d || laneSlot(b.r) - laneSlot(a.r); });
+  const visPos = r => r.finished ? r.pos + Math.min(6, Math.max(0, (sim.time - r.finish) * 1.8)) : (F.pos[r.entrantId] ?? r.pos);
+  const leadVis = Math.max(...sim.racers.map(visPos));
+  const camVis = Math.max(leadVis, ref) + FRONT_CAM.lead;   // keeps #1 strictly at drel>=0 so leaders never flatten onto one line
+  const rankCmp = (a, b) =>
+    (a.finished && b.finished) ? (a.finish - b.finish || a.i - b.i) :
+    a.finished ? -1 : b.finished ? 1 :
+    (b.pos - a.pos || a.i - b.i);
+  const list = sim.racers.map(r => ({r, d: camVis - visPos(r)}));
+  list.sort((a, b) => rankCmp(b.r, a.r));                    // 8th drawn first (far) → 1st drawn last (closest, in front)
   F.order = list.map(o => o.r.entrantId);
   list.forEach(({r, d})=>{
     const p = frontProject(d, h);
