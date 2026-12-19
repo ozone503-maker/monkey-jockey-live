@@ -40,7 +40,7 @@ const Sound = {
   init(){
     for(const k in AUDIO_FILES){
       let el = document.getElementById('aud-'+k);
-      if(!el){ el = new Audio(AUDIO_FILES[k]); el.preload = 'auto'; }
+      if(!el){ el = new Audio(AUDIO_FILES[k]); el.preload = 'none'; }   // first load: fetched by prime() on the first tap
       el.loop = !!AUDIO_MUSIC[k];
       el.volume = AUDIO_VOL[k];
       el.muted = this.muted;
