@@ -126,8 +126,7 @@ body.racing header .tag{display:none}
   color:#7f948a}
 body.intro-open{overflow:hidden}
 
-/* ============================================================
-   Fix 7 — layout: HUD strip, results before standings, phone fit
+/* =====================================================   Fix 7 — layout: HUD strip, results before standings, phone fit
    ============================================================ */
 main{display:flex;flex-direction:column}
 .team-select{order:1}.hud{order:2}.stage{order:3}.results{order:4}.rankings{order:5}
@@ -220,8 +219,7 @@ main{display:flex;flex-direction:column}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}}
 @media(max-width:650px){.mute{top:auto;bottom:max(10px,env(safe-area-inset-bottom));right:10px;padding:6px 10px;font-size:10px}}
 
-/* ============================================================
-   super-v3: moving title, picker showcase + attribute ratings, podium stands
+/* =====================================================   super-v3: moving title, picker showcase + attribute ratings, podium stands
    Palette per design/UI-PALETTE.md: juicy blue #2AA8FF, pink #E0517D,
    dark blue #102A5C, plum #35163F, basalt #4B5257.
    ============================================================ */
@@ -1258,6 +1256,23 @@ body:not(.racing):not(.podium-open) .mute{background:rgba(255,246,224,.4)!import
     padding:3px 8px;font-size:10px;min-height:26px;gap:4px;
   }
 }
+
+/* item 9 remainder (Muse): first-run clarity lines */
+.intro-how{margin:8px auto 0 0;max-width:62%;font-size:12.5px;line-height:1.35;color:#fff;text-align:center;padding:6px 14px;background:#102A5Cb3;border-radius:14px}
+.pk-why{margin:2px auto 4px;max-width:36em;text-align:center;font-size:12.5px;line-height:1.3;color:#d7e6f5}
+.pk-tracks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.pk-tracks span{font-size:11.5px;font-weight:700;color:#c7d6e6;background:#0d1f3a99;border:1px solid #2AA8FF66;border-radius:999px;padding:4px 10px}
+.pk-tracks span.on{color:#0d1f3a;background:#ffd34d;border-color:#ffd34d}
+.mood-legend{margin:6px auto 0;max-width:44em;text-align:center;font-size:12px;line-height:1.35;color:#c7d6e6;padding:0 12px}
+body:not(.racing) .mood-legend{display:none}
+/* ---- daily race (Dec 18 2026, board item 7): lives in More options next to Weather/Seed ---- */
+.ctl-daily{flex-wrap:wrap;justify-content:center}
+.ctl-daily .daily-streak{font:700 12px system-ui;color:#fff6e0;width:100%;text-align:center}
+body:not(.opts-open) .ctl-daily,body.racing .ctl-daily{display:none}
+
+/* item 7 (Muse on Duet PR #7): daily race also visible on the team screen, not only More options */
+.pk-daily{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.pk-daily .daily-streak{font:700 12.5px system-ui;color:#fff6e0}
 
 /* ---- picker fixes (Dec 18 2026, Claude Duet, README board 9a) ----
    More options: the Weather/Seed labels sat in ink on the dark control boxes, now light.
