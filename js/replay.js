@@ -224,14 +224,33 @@ function canRecord(){
   return !!(c.captureStream && pickMime());
 }
 function img(src){ if(!REC.imgs[src]){ const i = new Image(); i.src = src; REC.imgs[src] = i; } return REC.imgs[src]; }
+/* crew fix 2026-12-18 (item 1): recording replays the race on the main stage, which hides
+   the results screen. If the recorder then fails, the replay used to keep running behind
+   the share dialog as a mystery new race and the podium was gone. Snapshot the results
+   before recording; any failure stops the replay loop and puts the podium back. */
+let RESULTS_SNAP = null;
+function snapshotResults(){
+  const el = $('results');
+  RESULTS_SNAP = el && el.style.display === 'block' ? el.innerHTML : null;
+}
+function restoreResults(){
+  if(RESULTS_SNAP === null) return false;
+  const el = $('results'); if(!el) return false;
+  el.innerHTML = RESULTS_SNAP; el.style.display = 'block';
+  document.body.classList.add('podium-open');
+  RESULTS_SNAP = null;
+  return true;
+}
 function shareClip(){
   const R = LAST_RACE; if(!R) return;
   if(REC.blob && REC.key === raceKey(R)){ openSheet(); return; }
   if(!canRecord()){ openSheet({noVideo:true}); return; }
+  snapshotResults();
   try{ startRecording(R); }
-  catch(e){                                  // share fix: a recorder that throws still ends on the share sheet
-    try{ cancelAnimationFrame(REC.raf); clearTimeout(REC.watch); REC.rec = null; stopReplayMode(); }catch(_){}
-    openSheet({noVideo:true, why:'fail'});
+  catch(e){ console.error('shareClip recording failed:', e && e.name, e && e.message);   // recorder threw (possibly after the replay already hid results):
+    try{ if(REC.rec && REC.rec.state !== 'inactive') REC.rec.stop(); }catch(_){}
+    REC.rec = null;
+    recFailed();                             // stops the replay loop, restores the podium, opens the sheet
   }
 }
 function startRecording(R){
@@ -255,7 +274,10 @@ function startRecording(R){
   REC.rec.onerror = () => { if(REC.rec && REC.rec.state !== 'inactive'){ try{ REC.rec.stop(); }catch(e){} } else recFailed(); };
   REC.rec.onstop = () => {
     cancelAnimationFrame(REC.raf); clearTimeout(REC.watch); document.body.classList.remove('recording'); $('replayBar').hidden = true;
-    if(REC.cancelled){ REC.chunks = []; if(REC.cancelReason === 'skip') openSheet({noVideo:true, why:'skip'}); return; }
+    if(REC.cancelled){ REC.chunks = [];
+      if(REC.cancelReason === 'skip'){ RESULTS_SNAP = null; openSheet({noVideo:true, why:'skip'}); }
+      else RESULTS_SNAP = null;   /* player left mid-record (change team): do not resurrect the podium */
+      return; }
     if(!REC.chunks.length || !REC.chunks.reduce((n, c) => n + c.size, 0)){ recFailed(); return; }
     if(REC.url) URL.revokeObjectURL(REC.url);
     REC.blob = new Blob(REC.chunks, {type: REC.mime.split(';')[0]}); REC.url = URL.createObjectURL(REC.blob);
@@ -263,6 +285,7 @@ function startRecording(R){
     REC.key = raceKey(R);
     REC.file = new File([REC.blob], `monkey-jockey-race-${R.seed}.${REC.ext}`, {type: REC.mime.split(';')[0]});
     window.MJ_LAST_CLIP = {mime: REC.mime, size: REC.blob.size};          // for the test harness
+    RESULTS_SNAP = null;
     openSheet();
   };
   startReplay({record: true});
@@ -282,8 +305,12 @@ function startRecording(R){
 function recFailed(){
   cancelAnimationFrame(REC.raf); clearTimeout(REC.watch);
   document.body.classList.remove('recording'); if($('replayBar')) $('replayBar').hidden = true;
+  /* stop the replay sim loop too: leaving it running let it finish behind the dialog
+     as a new race (seed rolled, wallet and scores re-fired). Sharing never starts a race. */
+  if(typeof running !== 'undefined') running = false;
+  if(typeof raf !== 'undefined') cancelAnimationFrame(raf);
   if(REPLAY.on) stopReplayMode();
-  if(LAST_RACE && $('results').style.display === 'none' && typeof sim !== 'undefined' && sim && sim.done && typeof showResults === 'function'){ try{ showResults(); }catch(e){} }
+  if(!restoreResults() && LAST_RACE && $('results').style.display === 'none' && typeof sim !== 'undefined' && sim && sim.done && typeof showResults === 'function'){ try{ showResults(); }catch(e){} }
   openSheet({noVideo:true, why:'fail'});
 }
 function cancelRecording(reason){
@@ -335,9 +362,14 @@ function composeTo(c, now, R, clean){
   const dw = cw * sc, dh = ch * sc;
   const dx = pad + (slotW - dw) / 2, dy = top + (slotH - dh) / 2;
   c.fillStyle = '#0a120e'; rr(c, pad, top, slotW, slotH, 22); c.fill();
-  c.save(); rr(c, pad, top, slotW, slotH, 22); c.clip();
-  c.drawImage(canvas, 0, 0, cw, ch, dx, dy, dw, dh);
-  c.restore(); c.lineWidth = 6; c.strokeStyle = '#674224'; rr(c, pad, top, slotW, slotH, 22); c.stroke();
+  /* crew fix 2026-12-18 (item 1 root cause): when the podium covers the stage the race
+     canvas can be 0x0, and drawImage on a 0-size canvas throws InvalidStateError, which
+     killed the whole recording. Skip the race frame until the canvas has size again. */
+  if(cw > 0 && ch > 0){
+    c.save(); rr(c, pad, top, slotW, slotH, 22); c.clip();
+    c.drawImage(canvas, 0, 0, cw, ch, dx, dy, dw, dh);
+    c.restore();
+  } c.lineWidth = 6; c.strokeStyle = '#674224'; rr(c, pad, top, slotW, slotH, 22); c.stroke();
   // badges
   c.font = `900 22px ${FONT}`; c.textAlign = 'left';
   c.fillStyle = '#e0517d'; rr(c, pad + 16, top + 16, 132, 40, 20); c.fill(); c.fillStyle = '#fff'; c.fillText('▶ REPLAY', pad + 32, top + 44);

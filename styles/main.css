@@ -651,6 +651,10 @@ body:not(.racing) .pk-duo{flex:1 1 0;position:relative;display:block}
 body:not(.racing) .pk-duo-dog{position:absolute;bottom:0;right:46%;height:78%;max-width:52%;object-fit:cover;margin:0}
 body:not(.racing) .pk-duo-rider{position:absolute;bottom:0;left:38%;height:100%;max-width:60%;object-fit:contain;object-position:left bottom;margin:0}
 body:not(.racing) .pk .showcase.pk-team{align-items:stretch}
+/* crew fix 2026-12-18 (item 3): at >=900px the showcase shrink-wrapped to a 20px sliver
+   (margin:0 auto from the old grid rule + .pk-duo flex-basis 0). Pin it full width. */
+body:not(.racing) .pk .showcase.pk-team{width:100%;box-sizing:border-box}
+body:not(.racing) .pk-duo{min-width:0}
 
 /* ---- pick v4 (Oct 24 2026): Monkey Jockey brand look, lava trail + sticker cards ---- */
 @font-face{font-family:'Luckiest Guy';src:url(../assets/fonts/LuckiestGuy-400.woff2) format('woff2');font-weight:400;font-display:swap}

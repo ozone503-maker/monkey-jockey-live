@@ -73,7 +73,21 @@ function hsOnFinish(){
   const me = sim.finishOrder.find(r => r.entrantId === PLAYER_ID);
   if(!me || !(me.finish > 0)) return;
   HS_PENDING = {dog: me.dog.id, rider: me.rider.id, time: Math.round(me.finish * 1000) / 1000};
-  const local = hsLoad().filter(e => e.dog === me.dog.id && e.rider === me.rider.id).sort((a, b) => a.time - b.time);
+  /* crew fix 2026-12-18 (item 4): MY BEST used to save only if the player typed a name and
+     tapped SAVE, so most finishes never landed. Save the local best the moment the race
+     ends (under the remembered name, or "You"); the name form below just renames this
+     entry and posts it to the shared board. */
+  HS_PENDING.localEntry = {name: (localStorage.getItem(HS_NAME_KEY) || 'You'),
+    dog: HS_PENDING.dog, rider: HS_PENDING.rider, time: HS_PENDING.time,
+    date: new Date().toISOString().slice(0, 10)};
+  hsSaveLocal(HS_PENDING.localEntry);
+  let droppedAuto = false;
+  const local = hsLoad().filter(e => {
+      if(e.dog !== me.dog.id || e.rider !== me.rider.id) return false;
+      if(!droppedAuto && e.time === HS_PENDING.time && e.date === HS_PENDING.localEntry.date &&
+         e.name === HS_PENDING.localEntry.name){ droppedAuto = true; return false; }
+      return true;
+    }).sort((a, b) => a.time - b.time);
   const pb = local[0], isPB = !pb || HS_PENDING.time < pb.time;
   const box = document.createElement('div');
   box.className = 'hs-entry'; box.id = 'hsEntry';
@@ -102,9 +116,23 @@ async function hsSubmit(ev){
   if(c.err){ msg.textContent = c.err; msg.className = 'hs-msg bad'; return; }
   const entry = {name: c.name, dog: HS_PENDING.dog, rider: HS_PENDING.rider, time: HS_PENDING.time,
     date: new Date().toISOString().slice(0, 10)};
+  const auto = HS_PENDING.localEntry;
   HS_PENDING = null;
   try{ localStorage.setItem(HS_NAME_KEY, c.name); }catch(e){}
-  const loc = hsSaveLocal(entry);
+  /* rename the auto-saved local entry in place so MY BEST never double-counts one finish */
+  let loc = null;
+  if(auto){
+    const all = hsLoad();
+    const i = all.findIndex(e => e.dog === auto.dog && e.rider === auto.rider &&
+      e.time === auto.time && e.date === auto.date && e.name === auto.name);
+    if(i >= 0){ all[i].name = c.name;
+      try{ localStorage.setItem(HS_KEY, JSON.stringify(all)); }catch(e){}
+      const sorted = all.slice().sort((a, b) => a.time - b.time);
+      loc = {rank: sorted.indexOf(all[i]) + 1,
+             duoRank: sorted.filter(e => e.dog === entry.dog && e.rider === entry.rider).indexOf(all[i]) + 1};
+    }
+  }
+  if(!loc) loc = hsSaveLocal(entry);
   const form = ev.target; form.querySelectorAll('input,button').forEach(x => x.disabled = true);
   msg.className = 'hs-msg ok';
   msg.textContent = `Saved! #${loc.duoRank} for this duo on your phone.`;

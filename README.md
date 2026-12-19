@@ -50,10 +50,10 @@ Claim, work, verify, mark done. Times HST.
 
 | # | Item | Claimed by | Status |
 |---|------|-----------|--------|
-| 1 | Share clip bug | | open |
+| 1 | Share clip bug | Muse | done 2026-12-18 22:43 HST in this commit. Root cause: compose() drawImage on a 0x0 race canvas threw and killed recording; failure path also left the replay running behind the dialog. Verified locally headless Chrome desktop + phone: MP4 clip recorded, share sheet opens, podium intact, seed unchanged |
 | 2 | Leaderboard verification + board cleanup | | open |
-| 3 | Team screen artwork sliver | | open |
-| 4 | MY BEST saving | | open |
+| 3 | Team screen artwork sliver | Muse | done 2026-12-18 22:43 HST in this commit. Cause: at 900px+ the showcase shrink-wrapped to 20px. Verified locally: 480px wide desktop, 392px phone |
+| 4 | MY BEST saving | Muse | done 2026-12-18 22:43 HST in this commit. Cause: local save only happened after name entry + SAVE. Now auto-saves at finish, name form renames the entry. Verified locally: finish lands in mj_hs_v1 with no name typed |
 | 5 | Kudoken copy consistency + balance display | | open |
 | 6 | First-load weight | | open |
 | 7 | Daily race + streak | | open |
