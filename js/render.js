@@ -22,7 +22,10 @@ const bgOK = im => !!(im && im.complete && im.naturalWidth);
    Layers map to his file names below; a layer with no file there, or one that hasn't loaded, keeps the
    current assets/bg art (no flash, no broken frame). Layers draw by height, so his HD sizes just work. Render only. */
 /* side-mid is a mid-distance plant layer behind the racers (it has no assets/bg twin), not the foreground strip */
-const BG_V2 = { sideFar:'side-far.webp', sideMid:'side-mid.webp', frontWide:'front-wide.webp', frontPortrait:'front-portrait.webp' };
+/* side-ground (the running surface, side view) and side-plants (foreground strip) are optional per track: until a
+   track has its own, it races on today's assets/bg files. */
+const BG_V2 = { sideFar:'side-far.webp', sideMid:'side-mid.webp', frontWide:'front-wide.webp', frontPortrait:'front-portrait.webp',
+  sideGround:'side-ground.webp', sidePlants:'side-plants.webp' };
 const BG_HOME = {...BG};
 let BG_TRACK = '';   // empty so the first call also loads Punahēle's art-v2 upgrade when it lands
 function useTrackArt(id){
