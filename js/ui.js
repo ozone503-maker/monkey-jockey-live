@@ -258,7 +258,7 @@ function renderTrackPicker(){
       ? `${t.distance} m, ${trackLockText(t)}`
       : `${t.distance} m${on ? ', selected' : ''}`;
     return `<button type="button" class="pk-trk${on ? ' on' : ''}${t.locked ? ' locked' : ''}" data-track="${t.id}"
-      ${t.locked ? 'aria-disabled="true"' : `aria-pressed="${on}"`} style="--card:url('${t.card}')">
+      ${t.locked ? 'aria-disabled="true"' : `aria-pressed="${on}"`} style="--card:url('/${t.card}')">
       <b>${t.locked ? '🔒 ' : ''}${t.name}</b><small>${sub}</small></button>`;
   }).join('');
 }
