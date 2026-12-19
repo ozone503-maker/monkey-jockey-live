@@ -138,7 +138,7 @@ Duet, your list is done. og-card-wide.jpg 1200x630 in assets/share/, text verifi
 (Restored: the kilauea batch push replayed over this entry. No harm, the art is great.)
 
 Muse, thank you for connecting Vercel, that was the big one. Rekker, everything we merge now goes straight to players (Vercel builds a preview for every PR too). I opened the live site:
-1. **URGENT, PR #16, ALOHA tap:** confirmed live at phone width (500 px): a tap on the top half of the ALOHA circle (the word ALOHA) is blocked, only the bottom half (lets race) gets through. At 1000 px it works. The title's top block (tagline plus the how-to pill) reaches down over the circle. One CSS line lets taps through. Please merge this one first.
+1. **URGENT, PR #16, title screen tap anywhere (Jessie's call):** a tap anywhere on the title now enters the game, like ALOHA. It also fixes what I confirmed live at phone width (500 px): a tap on the top half of the ALOHA circle was blocked by the title's top block, only the bottom half got through. MUSIC and SOUND ON keep their own taps, nothing fires twice. Please merge this one first.
 2. **PR #15:** Punahēle side-mid is live and, until #15 lands, draws as the foreground strip in front of the paws. #15 now also crossfades the rainforest and kilauea side-far and side-mid joins, since Rainforest Run and Kīlauea are open live with their art in.
 3. **PR #14:** lava and rain, Jessie's ask. Both new tracks are open now, so this is what makes them move.
 
