@@ -18,6 +18,25 @@ const BG_SRC = {
 };
 const BG = Object.fromEntries(Object.entries(BG_SRC).map(([k,src])=>{ const im=new Image(); im.decoding='async'; im.src=src; return [k,im]; }));
 const bgOK = im => !!(im && im.complete && im.naturalWidth);
+/* three tracks (Dec 2026): each track brings its art in assets/art-v2/<track.art>/ (Rekker's art order).
+   Layers map to his file names below; a layer with no file there, or one that hasn't loaded, keeps the
+   current assets/bg art (no flash, no broken frame). Layers draw by height, so his HD sizes just work. Render only. */
+const BG_V2 = { sideFar:'side-far.webp', sidePlants:'side-mid.webp', frontWide:'front-wide.webp', frontPortrait:'front-portrait.webp' };
+const BG_HOME = {...BG};
+let BG_TRACK = '';   // empty so the first call also loads Punahēle's art-v2 upgrade when it lands
+function useTrackArt(id){
+  if(id === BG_TRACK) return;
+  BG_TRACK = id;
+  const t = typeof trackBy !== 'undefined' && trackBy[id];
+  for(const k in BG_SRC){
+    BG[k] = BG_HOME[k];
+    if(!t || !t.art || !BG_V2[k]) continue;
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => { if(BG_TRACK === id){ BG[k] = im; if(k === 'frontRoad' || k.startsWith('front')) FRONT_ROAD = null; } };
+    im.src = 'assets/art-v2/' + t.art + '/' + BG_V2[k];
+  }
+  FRONT_ROAD = null;
+}
 /* Horizontal tile of `im` at height th from y; off = scroll in CSS px. Tile x snapped to
    device pixels and drawn 1 device px wide so joins never show a hairline. */
 function bgTile(im, y, th, off, w, gap=0, R0=0){

@@ -47,11 +47,22 @@ const DEFAULT_ENTRIES = [
 ];
 let raceEntries = DEFAULT_ENTRIES.map(e=>({...e}));
 
+/* TRACKS (Dec 19 2026, three tracks, README "Three tracks"): one list drives the race, the picker and the art.
+   unlockAt is midnight Hawaiʻi time. art = folder under assets/bg/ for that track's backgrounds and card
+   (null = the original assets/bg/ files). A track with missing art races on Punahēle's art until it lands.
+   ?tracks=all in the URL opens every track on this device for art previews; scores stay Punahēle only. */
 const TRACKS = [
-  {id:"punahele",name:"Punahēle Sprint",distance:900,speedWeight:1.0,burstWeight:1.05,staminaWeight:0.95,focusWeight:1.0,eventRate:0.8,locked:false},
-  {id:"rainforest",name:"Rainforest Run",distance:1400,speedWeight:1.0,burstWeight:0.95,staminaWeight:1.08,focusWeight:1.02,eventRate:1.0,locked:true,unlock:"January 1, 2027"},
-  {id:"kilauea",name:"Kīlauea Long Run",distance:2100,speedWeight:0.96,burstWeight:0.85,staminaWeight:1.18,focusWeight:1.04,eventRate:1.15,locked:true,unlock:"February 14, 2027"}
+  {id:"punahele",name:"Punahēle Sprint",distance:900,speedWeight:1.0,burstWeight:1.05,staminaWeight:0.95,focusWeight:1.0,eventRate:0.8,
+   unlockAt:null,unlock:null,artLock:false,art:"punahele",card:"assets/art-v2/punahele/track-card.webp",look:"Basalt flagstones with lava glowing in the joints, no palms"},
+  {id:"rainforest",name:"Rainforest Run",distance:1400,speedWeight:1.0,burstWeight:0.95,staminaWeight:1.08,focusWeight:1.02,eventRate:1.0,
+   unlockAt:null,unlock:null,artLock:true,art:"rainforest",card:"assets/art-v2/rainforest/track-card.webp",look:"Wet Puna rainforest, palms welcome"},
+  {id:"kilauea",name:"Kīlauea Long Run",distance:2100,speedWeight:0.96,burstWeight:0.85,staminaWeight:1.18,focusWeight:1.04,eventRate:1.15,
+   unlockAt:null,unlock:null,artLock:true,art:"kilauea",card:"assets/art-v2/kilauea/track-card.webp",look:"Black lava field with glowing magma fissures"}
 ];
+const TRACK_PREVIEW = typeof location !== 'undefined' && /[?&]tracks=all\b/.test(location.search);
+/* A track opens when its art is in (Jessie, Dec 18): artLock tracks stay locked until ui.js finds
+   assets/art-v2/<id>/front-wide.webp and side-far.webp. An unlockAt date, if set, also has to pass. */
+TRACKS.forEach(t => { t.locked = !TRACK_PREVIEW && (!!t.artLock || (!!t.unlockAt && Date.now() < Date.parse(t.unlockAt))); });
 
 const WEATHER = {
   "sunny-day":  {id:"sunny-day",  label:"SUNNY DAY",  traction:1.00, visibility:1.00, focusMod:0,   balanceMod:0,   eventBoost:1.0},
@@ -79,5 +90,6 @@ const RIDER_PERSONALITIES = {
   "shockbot":{base:"cool",states:["cool","dialed-in","full-voltage"],triggers:{lead:"dialed-in",final:"full-voltage"}}   // same trigger keys as the old slot -> identical mood timing
 };
 
+const trackBy = Object.fromEntries(TRACKS.map(x=>[x.id,x]));
 const dogBy = Object.fromEntries(DOGS.map(x=>[x.id,x]));
 const riderBy = Object.fromEntries(RIDERS.map(x=>[x.id,x]));
