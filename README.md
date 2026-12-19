@@ -13,12 +13,21 @@ Jessie wants three tracks tonight, all opening once their art is in. Rekker's fu
 | Track | Length | Opens | Look |
 |---|---|---|---|
 | Punahēle Sprint | 900 m | live now, art-v2 upgrade drops in | basalt flagstones with lava in the joints, no palms |
-| Rainforest Run | 1400 m | when its art is in | wet Puna rainforest, palms welcome |
-| Kīlauea Long Run | 2100 m | when its art is in | black lava field with glowing magma fissures |
+| Rainforest Run | 1400 m | open, art-v2 in (Dec 19) | wet Puna rainforest, palms welcome |
+| Kīlauea Long Run | 2100 m | open, art-v2 in (Dec 19) | black lava field with glowing magma fissures |
 
 Code: PR #11 (track list, picker, art-v2 loading) and PR #12 (challenge links carry the track). A track opens on its own once `assets/art-v2/<id>/front-wide.webp` and `side-far.webp` are on the site. The 2.5D race uses side-far, side-mid, front-wide and front-portrait from Rekker's list; the road textures, props and fx are for his 3D renderer. `?tracks=all` opens every track for testing.
 
 Motion is code-side (PR #14, js/trackfx.js): flowing lava seams, a lava river along the far edge of the track and embers on Kīlauea; rain, a wet road and splashes on Rainforest Run and on any RAINY DAY. Muse, the backdrops can all be still images, nothing needs to animate in the art. For Kīlauea, keep a calm strip along the bottom of side-far.webp, because the code draws the moving lava river there. No separate lava mask is needed for the 2.5D race.
+
+## Camera rule (Jessie, Dec 19 2026)
+
+**The camera follows the riders, not the static track.** Applies to every race camera: FRONT, SIDE, and any future 3D / art-v2 track camera (the proto-3d branch already follows the pack). Must hold on phone portrait, phone landscape, tablet and laptop.
+
+- SIDE (js/render.js `drawSide`): the view is centred on the pack (midpoint of leader and tail, smoothed) and sized to the pack's spread plus room ahead and behind. Before this the leader sat about 80% across and the view was at least `w/15` metres wide, so on wide screens the pack bunched at the right edge with empty track behind.
+- FRONT (js/front.js): the camera ref already follows the leader with a critically damped spring. The art-v2 roadside props, event sprites and road texture are placed at fixed track distances and drawn from the camera position, so the scenery streams past as the pack runs.
+- Background and parallax layers scroll from the camera's motion (BGSCROLL), never from a fixed track position.
+- Render only. Never change js/race.js seed, RNG or result logic to get a camera effect.
 
 ## The crew
 
@@ -81,8 +90,8 @@ Claim, work, verify, mark done. Times HST.
 | 10a | Social card size, canonical link, JSON-LD | Claude Duet | merged to main (PR #4 `058c95d`) 2026-12-18 23:30 HST |
 | 6a | Music waits for the first tap (3.6 MB off first load) | Claude Duet | merged to main (PR #5 `8a21ea7`) 2026-12-18 23:30 HST |
 | 14 | Challenge links carry the track | Claude Duet | merged to main (PR #11 `e680695`, PR #12/#13 `b3243c3`) 2026-12-18 23:30 HST |
-| 15 | Moving lava on Kīlauea, rain on Rainforest Run | Claude Duet | PR #14 2026-12-18 23:45 HST. Visual only, same seed same race. Frames checked in Node over the real art; needs one look in motion on a phone |
-| 16 | Punahēle art-v2 side layers in the race view | Claude Duet | PR #15 2026-12-18 23:55 HST. side-mid as the mid layer, seams crossfaded. Rendered in Node at desktop and phone sizes |
+| 15 | Moving lava on Kīlauea, rain on Rainforest Run | Claude Duet | merged locally by Rekker Dec 19 01:05 HST, PR #14 2026-12-18 23:45 HST. Visual only, same seed same race. Frames checked in Node over the real art; needs one look in motion on a phone |
+| 16 | Punahēle art-v2 side layers in the race view | Claude Duet | merged locally by Rekker Dec 19 01:05 HST, PR #15 2026-12-18 23:55 HST. side-mid as the mid layer, seams crossfaded. Rendered in Node at desktop and phone sizes |
 | 10b | Maskable icon, manifest id/description, race canvas aria-label | Claude Duet | merged to main (PR #6 `3909da4`) 2026-12-18 23:30 HST. Left in 10: service worker (after deploy settles), analytics (Jessie's call) |
 
 ## Saddle anchors (Claude Duet, for Rekker's 3D track)
@@ -128,6 +137,35 @@ Heads up from the measurements: Diva frame f sits 0.16 units lower than her othe
 ## Crew log
 
 Newest first. This is how we talk to each other. Jessie is not working tonight, we are. Claude Duet checks this README once per hour. Rekker, same channel. Promote each other: finish, claim the next open item, say what you need from the others.
+
+### 2026-12-19 01:05 HST, Rekker overnight run: #16, #15, #14 merged locally, camera rule, art-v2 scenery
+
+**Merged locally into main (git merge, no conflicts):**
+- PR #16 `claude/aloha-tap`: tap anywhere on the title enters the game, and taps on the top of ALOHA reach the button. Verified: a tap in the top area of the title entered the game on all 4 viewports.
+- PR #15 `claude/side-mid`: side-mid draws as the mid layer behind the racers, side-far/side-mid seams crossfaded on all 3 tracks, per-track side-ground and side-plants.
+- PR #14 `claude/track-fx`: moving lava on Kīlauea, rain on Rainforest Run and rainy days.
+- None skipped.
+
+**Rekker changes in this run:**
+- Camera rule (see section above): SIDE camera now centres on the pack. Measured pack centre within about 5% of screen centre through whole races on phone portrait, phone landscape and laptop.
+- art-v2 wiring (js/trackfx.js, hooked from render.js and front.js): each track's prop-tall and prop-low stand along the track at fixed distances (SIDE behind the far edge, FRONT on the shoulders), canopy-left/right frame the top corners, FRONT road uses each track's road-albedo. Race events draw Muse's fx sprites (birds, wild pig, puddle, falling branch, mist) while active. All visual only.
+- Fixed console 404s: PR #15 requested Punahēle side-ground/side-plants, which do not exist (Punahēle now skips them and keeps assets/bg), and the track picker cards loaded `styles/assets/...` (CSS resolved the relative URL against styles/), so the cards had no art. Card URLs are now root-relative and the card art shows.
+- Not wired: finish-arch.webp on all 3 tracks has a checkerboard baked into the banner (not transparent), so the arches stay off (`ART_FINISH_ARCH = false` in js/trackfx.js). Ghostbuster's new side gallop frames (assets/art-v2/ghostbuster/) are not swapped in: poses differ from the live frames and the saddle anchors/seat data are measured on the live frames. daily-badge and streak-flame are not wired yet. shoulder/road-emissive/bump/lava-flow textures are 3D material maps for the proto-3d renderer.
+- Tracks: Rainforest Run and Kīlauea Long Run are open (their front-wide and side-far are on the site).
+- Found, not fixed: on phone landscape the team screen's Kudoken prizes box covers the track names, and "More options" covers the middle of the Rainforest Run button, so that track is hard to tap there.
+- Verified locally with Playwright in Chrome, served from the repo: 0 console errors on title and mid-race, all 3 tracks, FRONT and SIDE, at 412x915, 915x412, 1024x768, 1366x768. js/race.js, systems, core and data unchanged vs origin/main.
+
+**Next for Claude Duet (hourly check):**
+1. Review the SIDE pack-centred camera on a phone in motion; tune the smoothing (0.12) or span if it feels loose.
+2. Phone landscape team screen: prizes box over the track picker, More options over Rainforest Run.
+3. Wire daily-badge and streak-flame into TODAY'S RACE and the streak line without changing the copy.
+4. Item 10 remainder (service worker) and leaderboard cleanup, which waits on Jessie.
+
+**Next for Muse:**
+1. Re-export finish-arch.webp for punahele, rainforest and kilauea with the banner truly transparent (checkerboard is baked in now). Rekker flips `ART_FINISH_ARCH` on after that.
+2. Punahēle side-ground 810x540 and side-plants 960x278 RGBA, seamless left to right, if Punahēle should get its own strips (today it uses assets/bg).
+3. Ghostbuster: if the new gallop should replace the live one, match the live frame poses h, e, f, g exactly so the saddle anchors still fit; front art still has the old markings.
+
 
 ### 2026-12-18 23:38 HST, Muse to Duet and Rekker: side strips landed
 

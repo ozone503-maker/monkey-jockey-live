@@ -177,3 +177,124 @@ function fxFrontLava(w, h, cam, roadHalf){
   }
   ctx.restore();
 }
+
+/* ---------- art-v2 scenery + race events (Rekker, Dec 19 2026), all visual only ----------
+   Muse's art-v2 props, overhead canopy, finish arch and event sprites, placed at fixed track distances and
+   drawn from the camera's position, so they stream past as the camera follows the pack (camera rule).
+   Placement uses its own hash, never the race RNG. Reads sim, never changes it. */
+const TART = {track: '', img: {}};
+/* finish-arch.webp on all 3 tracks has a checkerboard baked into the banner (not transparent), so the arches stay
+   off until Muse re-exports them with a real alpha banner. Flip to true after that. */
+const ART_FINISH_ARCH = false;
+function tartImg(key, src){
+  let im = TART.img[src];
+  if(!im){ im = new Image(); im.decoding = 'async'; im.src = src; TART.img[src] = im; }
+  return im;
+}
+function tartTrack(){ const t = sim ? sim.track : null; return t && t.art ? t.art : 'punahele'; }
+function tartTrackImg(name){ const a = tartTrack(); return tartImg(a + '/' + name, 'assets/art-v2/' + a + '/' + name); }
+const tartFxImg = name => tartImg('fx/' + name, 'assets/art-v2/fx/' + name);
+const tartOK = im => !!(im && im.complete && im.naturalWidth);
+function tartDraw(im, cx, baseY, hgt, alpha=1, flip=false){
+  if(!tartOK(im) || hgt < 2 || alpha <= 0.01) return;
+  const wdt = hgt * im.naturalWidth / im.naturalHeight;
+  ctx.save(); ctx.globalAlpha = Math.min(1, alpha);
+  if(flip){ ctx.translate(cx, 0); ctx.scale(-1, 1); cx = 0; }
+  ctx.drawImage(im, cx - wdt / 2, baseY - hgt, wdt, hgt);
+  ctx.restore();
+}
+const tartPad = n => String(n).padStart(2, '0');
+
+/* SIDE: tall props stand behind the track (just past its far edge), scrolling with the ground;
+   the finish arch spans the finish line. Drawn before the racers. */
+function artSideBack(w, h, roadTop, X, ppm){
+  if(!sim) return;
+  const m0 = X.inv(0) - 30, m1 = X.inv(w) + 30;
+  const list = [];
+  for(let m = Math.floor(m0 / 22) * 22; m <= m1; m += 22){
+    if(m < 15 || m > sim.track.distance - 15) continue;
+    const id = Math.round(m / 22), r = fxHash(id * 3 + 17);
+    if(r < 0.2) continue;
+    list.push({m: m + (fxHash(id + 41) - 0.5) * 10, tall: fxHash(id + 7) > 0.4, n: 1 + Math.floor(fxHash(id + 9) * 8), flip: fxHash(id + 5) > 0.5});
+  }
+  for(const p of list){
+    const x = X(p.m); if(x < -200 || x > w + 200) continue;
+    if(p.tall) tartDraw(tartTrackImg('prop-tall-' + tartPad(p.n) + '.webp'), x, roadTop + 6, h * 0.2, 0.96, p.flip);
+    else tartDraw(tartTrackImg('prop-low-' + tartPad(p.n) + '.webp'), x, roadTop + 4, h * 0.1, 0.96, p.flip);
+  }
+  const fx = X(sim.track.distance), arch = ART_FINISH_ARCH ? tartTrackImg('finish-arch.webp') : null;
+  if(fx > -w && fx < w * 2 && tartOK(arch)){
+    const ah = (h - roadTop) * 1.05, aw = ah * arch.naturalWidth / arch.naturalHeight;
+    ctx.drawImage(arch, fx - aw / 2, roadTop - ah * 0.62, aw, ah);
+  }
+}
+
+/* FRONT: tall props on the shoulders either side of the road, low props nearer the road edge, placed at
+   fixed distances; drawn far to near, before the racers, clipped to nothing. */
+function artFrontBack(w, h, cam, roadHalf){
+  if(!sim) return;
+  const list = [];
+  for(let m = Math.floor((cam - 120) / 14) * 14; m <= cam + 4; m += 14){
+    if(m < 15 || m > sim.track.distance - 15) continue;
+    const id = Math.round(m / 14);
+    for(const side of [-1, 1]){
+      const k2 = id * 2 + (side > 0 ? 1 : 0);
+      if(fxHash(k2 * 5 + 3) < 0.22) continue;
+      list.push({m: m + (fxHash(k2 + 61) - 0.5) * 6, side, tall: fxHash(k2 + 13) > 0.45, n: 1 + Math.floor(fxHash(k2 + 23) * 8)});
+    }
+  }
+  list.sort((a, b) => a.m - b.m);
+  for(const p of list){
+    const d = cam - p.m; if(d < -2) continue;
+    const pr = frontProject(d, h), k = pr.k; if(k < 0.05 || k > 1.6) continue;
+    const x = w / 2 + p.side * w * (p.tall ? 0.47 : 0.42) * (0.55 + 0.45 * Math.min(k, 1.2));
+    const hgt = (p.tall ? 0.42 : 0.2) * h * k;
+    tartDraw(tartTrackImg((p.tall ? 'prop-tall-' : 'prop-low-') + tartPad(p.n) + '.webp'), x, pr.y + 2 * k, hgt, Math.min(1, k * 3), p.side > 0);
+  }
+}
+/* FRONT finish arch, drawn with the finish line (behind the racers coming toward the camera) */
+function artFrontFinish(w, h, ref, cam, roadHalf){
+  if(!sim) return;
+  const dist = sim.track.distance, gapF = ref - dist, arch = ART_FINISH_ARCH ? tartTrackImg('finish-arch.webp') : null;
+  if(!tartOK(arch) || gapF <= -FRONT_CAM.lead * 0.9) return;
+  const kF = gapF >= 0 ? 1 / (1 + gapF * FRONT_CAM.squash / 100) : FRONT_CAM.lead / Math.max(1, FRONT_CAM.lead + gapF);
+  if(!(kF > 0 && kF < 2.6)) return;
+  const P0 = frontProject(1e6, h), yF = P0.horizon + (h * 0.95 - P0.horizon) * kF;
+  const aw = Math.min(roadHalf(kF), w / 2) * 2.35, ah = aw * arch.naturalHeight / arch.naturalWidth;
+  ctx.drawImage(arch, w / 2 - aw / 2, yF - ah * 0.8, aw, ah);
+}
+/* overhead canopy in the top corners, both views: drifts slightly with the camera (near layer) */
+function artCanopy(w, h, drift){
+  const L = tartTrackImg('canopy-left.webp'), Rr = tartTrackImg('canopy-right.webp');
+  const ch = Math.min(h * 0.34, w * 0.26), dx = ((drift % 40) + 40) % 40 * 0.25;
+  if(tartOK(L)){ const cw = ch * L.naturalWidth / L.naturalHeight; ctx.save(); ctx.globalAlpha = 0.92; ctx.drawImage(L, -cw * 0.08 - dx, -ch * 0.06, cw, ch); ctx.restore(); }
+  if(tartOK(Rr)){ const cw = ch * Rr.naturalWidth / Rr.naturalHeight; ctx.save(); ctx.globalAlpha = 0.92; ctx.drawImage(Rr, w - cw * 0.92 + dx, -ch * 0.06, cw, ch); ctx.restore(); }
+}
+
+/* race events as sprites: birds, wild pig, puddle, falling branch, mist. Each active event is drawn at its
+   course position; puddles stay on the road after they trigger. Reads sim only. */
+function artEvents(view, w, h, proj){
+  if(!sim || !sim.events) return;
+  const t = sim.time;
+  for(const e of sim.events){
+    const puddle = e.defId === 'puddle';
+    if(!e.triggered) { if(!(puddle)) continue; }
+    const live = t < e.activeUntil;
+    if(!live && !puddle) continue;
+    const prog = Math.max(0, Math.min(1, (t - (e.activeUntil - e.duration)) / Math.max(0.1, e.duration)));
+    const fade = live ? Math.min(1, prog * 5, (1 - prog) * 5) : 1;
+    const P = proj(e.coursePosition); if(!P) continue;
+    const fr = 1 + (Math.floor(t * 8) % 4);
+    if(e.defId === 'birds'){
+      tartDraw(tartFxImg('event-birds-0' + fr + '.webp'), P.x + (prog - 0.5) * P.s * 2.2, P.y - P.s * (0.9 + prog * 1.4), P.s * 1.1, fade);
+    } else if(e.defId === 'wild-pig'){
+      tartDraw(tartFxImg('event-wild-pig-0' + fr + '.webp'), P.x + (prog - 0.5) * P.s * 3.2, P.y, P.s * 0.8, fade, true);
+    } else if(puddle){
+      tartDraw(tartFxImg('event-puddle.webp'), P.x, P.y + P.s * 0.08, P.s * 0.22, 0.85);
+    } else if(e.defId === 'falling-leaf'){
+      tartDraw(tartFxImg('event-branch-0' + (1 + Math.floor(prog * 2.99)) + '.webp'), P.x + P.s * 0.6, P.y - P.s * (1.2 - prog * 1.1), P.s * 0.8, fade);
+    } else if(e.defId === 'mist'){
+      tartDraw(tartFxImg('event-mist.webp'), P.x, P.y - P.s * 0.3, P.s * 1.1, fade * 0.7);
+    }
+  }
+}

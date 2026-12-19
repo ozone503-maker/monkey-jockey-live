@@ -472,6 +472,7 @@ function drawFront(w, h){
     ctx.lineTo(w/2 + halfRoad(1.08), h); ctx.lineTo(w/2 - halfRoad(1.08), h); ctx.closePath(); ctx.fill();
   }
   if(typeof fxFrontLava === 'function') fxFrontLava(w, h, cam0, roadHalf);   // Kīlauea: glowing cracks across the road
+  if(typeof artFrontBack === 'function') artFrontBack(w, h, cam0, roadHalf);   // art-v2 roadside props (js/trackfx.js)
   if(!sim) return;
   const dist = sim.track.distance;
   /* Oct 23: camera ref follows the leader with a critically damped spring (no snaps on lead changes);
@@ -509,6 +510,7 @@ function drawFront(w, h){
       ctx.textBaseline = 'alphabetic';
     }
   }
+  if(typeof artFrontFinish === 'function') artFrontFinish(w, h, ref, cam, roadHalf);
   // racers, far → near (item #8: visual front-to-back depth & draw order strictly match live standings)
   const base = fBase;
   const visPos = r => r.finished ? r.pos + Math.min(6, Math.max(0, (sim.time - r.finish) * 1.8)) : (F.pos[r.entrantId] ?? r.pos);
@@ -528,7 +530,13 @@ function drawFront(w, h){
     const x = w/2 + laneFrontX(r) * laneHalf(Math.min(p.k, 1.05));   // shared lane index, mirrored for the facing camera
     frontRacer(r, x, p.y, s, gaitPhase(r));
   });
+  if(typeof artEvents === 'function') artEvents('front', w, h, m => {
+    const d = cam - m; if(d < -1) return null;
+    const p = frontProject(d, h); if(p.k < 0.06 || p.k > 1.8) return null;
+    return {x: w/2, y: p.y, s: p.k * fBase};
+  });
   if(typeof fxAir === 'function') fxAir('front', w, h, horizon);   // rain, splashes, embers
+  if(typeof artCanopy === 'function') artCanopy(w, h, cam0 * 0.6);
   // No name/place tags over the racers (Jessie, Oct 5: too much clutter).
   // Names + live places are in the standings list under the canvas.
 }

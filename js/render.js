@@ -25,7 +25,9 @@ const bgOK = im => !!(im && im.complete && im.naturalWidth);
 /* side-ground (the running surface, side view) and side-plants (foreground strip) are optional per track: until a
    track has its own, it races on today's assets/bg files. */
 const BG_V2 = { sideFar:'side-far.webp', sideMid:'side-mid.webp', frontWide:'front-wide.webp', frontPortrait:'front-portrait.webp',
-  sideGround:'side-ground.webp', sidePlants:'side-plants.webp' };
+  sideGround:'side-ground.webp', sidePlants:'side-plants.webp',
+  frontRoad:'road-albedo.webp' };
+const BG_V2_MISSING = { punahele: ['sideGround', 'sidePlants'] };   // not in Muse's Punahēle set: keep assets/bg
 const BG_HOME = {...BG};
 let BG_TRACK = '';   // empty so the first call also loads Punahēle's art-v2 upgrade when it lands
 function useTrackArt(id){
@@ -35,6 +37,7 @@ function useTrackArt(id){
   for(const k of [...Object.keys(BG_SRC), 'sideMid']){
     BG[k] = BG_HOME[k] || null;
     if(!t || !t.art || !BG_V2[k]) continue;
+    if(BG_V2_MISSING[t.art] && BG_V2_MISSING[t.art].includes(k)) continue;
     const im = new Image(); im.decoding = 'async';
     im.onload = () => { if(BG_TRACK === id){ BG[k] = im; if(k === 'frontRoad' || k.startsWith('front')) FRONT_ROAD = null; } };
     im.src = 'assets/art-v2/' + t.art + '/' + BG_V2[k];
@@ -246,23 +249,32 @@ function sideFringe(w, roadTop, off, sS){
   }
   ctx.restore();
 }
-const SIDECAM = {view:null, sim:null};
+/* CAMERA RULE (Jessie, Dec 19 2026): the camera follows the riders, not the static track.
+   SIDE: the view is centred on the pack (midpoint of leader and tail), smoothed, and sized to the pack's
+   spread plus room ahead and behind, so the riders stay framed mid-screen on every screen size while the
+   ground, backdrops and parallax layers scroll past with the pack's progress. Render only. */
+const SIDECAM = {view:null, sim:null, mid:null};
 function drawSide(w,h){
   const horizon=h*.30, roadTop=h*.38;
   const sS = clamp(w/1150, .42, 1.05);
+  const marginL=90*sS, marginR=150*sS;
   let camLeft = 0, view = 60;
   if(sim){
     const lead=Math.max(...sim.racers.map(r=>r.pos));
     const unfinished=sim.racers.filter(r=>!r.finished);
     const tail=Math.min(...(unfinished.length?unfinished:sim.racers).map(r=>r.pos));
-    const vMin=Math.max(24, w/15), vMax=240;
-    const target=clamp((lead-tail)*1.3+w/40, vMin, vMax);
-    if(SIDECAM.sim!==sim || SIDECAM.view===null){ SIDECAM.sim=sim; SIDECAM.view=target; }
+    const spread=Math.max(0, lead-tail), mid=(lead+tail)/2;
+    // metres across the canvas: pack spread plus a margin that grows with screen width, capped
+    const target=clamp(spread*1.35 + Math.max(26, Math.min(64, w/22)), 26, 170);
+    if(SIDECAM.sim!==sim || SIDECAM.view===null){ SIDECAM.sim=sim; SIDECAM.view=target; SIDECAM.mid=mid; }
     SIDECAM.view += (target-SIDECAM.view)*0.06;
+    SIDECAM.mid += (mid-SIDECAM.mid)*0.12;
     view=SIDECAM.view;
-    camLeft=lead-view*0.80;
+    // the usable band sits between the left margin and the right margin (sprites extend past their x)
+    const ppm=(w-marginL-marginR)/view;
+    const centreX=(marginL + (w-marginR))/2;
+    camLeft=SIDECAM.mid - (centreX-marginL)/ppm;
   }
-  const marginL=90*sS, marginR=150*sS;
   const pxPerM=(w-marginL-marginR)/view;
   const X = m => marginL+(m-camLeft)*pxPerM;
   // background scroll: accumulate camera motion in screen px (no jump when the view zooms)
@@ -312,6 +324,8 @@ function drawSide(w,h){
   }
   if(typeof fxGround === 'function') fxGround('side', w, h, roadTop, scr);   // track effects: lava, wet road (js/trackfx.js)
   if(bgOK(BG.sideFar)) sideFringe(w, roadTop, scr*0.25, sS);   // side-edge v1: jungle overlaps the track's far edge
+  if(typeof artSideBack === 'function'){ const XX = m => X(m); XX.inv = x => camLeft + (x - marginL) / pxPerM;
+    artSideBack(w, h, roadTop, XX, pxPerM); }   // art-v2 props + finish arch (js/trackfx.js)
   if(!sim)return;
   // scrolling road dashes every 10 m (two rows) + distance boards every 100 m
   ctx.strokeStyle='#ffffff1c'; ctx.lineWidth=2;
@@ -349,7 +363,9 @@ function drawSide(w,h){
     placed[placed.length-1].r=r;
   });
   // no numbered discs / name tags over the racers (Jessie, Oct 5: too much clutter)
+  if(typeof artEvents === 'function') artEvents('side', w, h, m => { const x = X(m); return (x < -300 || x > w + 300) ? null : {x, y: h - 50, s: clamp(h * 0.22, 60, 170)}; });
   // foreground plants: low, gappy strip along the bottom edge, fast parallax (in front of the track)
+  if(typeof artCanopy === 'function') artCanopy(w, h, scr * 0.08);
   if(bgOK(BG.sidePlants)){
     const ph = clamp(h*0.15, 44, 120), tw = BG.sidePlants.naturalWidth*ph/BG.sidePlants.naturalHeight;
     bgTile(BG.sidePlants, h - ph*0.86, ph, scr*1.45, w, tw*0.55);   // leaf tips just brush the front lane's paws
