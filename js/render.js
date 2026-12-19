@@ -21,15 +21,19 @@ const bgOK = im => !!(im && im.complete && im.naturalWidth);
 /* three tracks (Dec 2026): each track brings its art in assets/art-v2/<track.art>/ (Rekker's art order).
    Layers map to his file names below; a layer with no file there, or one that hasn't loaded, keeps the
    current assets/bg art (no flash, no broken frame). Layers draw by height, so his HD sizes just work. Render only. */
-const BG_V2 = { sideFar:'side-far.webp', sidePlants:'side-mid.webp', frontWide:'front-wide.webp', frontPortrait:'front-portrait.webp' };
+/* side-mid is a mid-distance plant layer behind the racers (it has no assets/bg twin), not the foreground strip */
+/* side-ground (the running surface, side view) and side-plants (foreground strip) are optional per track: until a
+   track has its own, it races on today's assets/bg files. */
+const BG_V2 = { sideFar:'side-far.webp', sideMid:'side-mid.webp', frontWide:'front-wide.webp', frontPortrait:'front-portrait.webp',
+  sideGround:'side-ground.webp', sidePlants:'side-plants.webp' };
 const BG_HOME = {...BG};
 let BG_TRACK = '';   // empty so the first call also loads Punahēle's art-v2 upgrade when it lands
 function useTrackArt(id){
   if(id === BG_TRACK) return;
   BG_TRACK = id;
   const t = typeof trackBy !== 'undefined' && trackBy[id];
-  for(const k in BG_SRC){
-    BG[k] = BG_HOME[k];
+  for(const k of [...Object.keys(BG_SRC), 'sideMid']){
+    BG[k] = BG_HOME[k] || null;
     if(!t || !t.art || !BG_V2[k]) continue;
     const im = new Image(); im.decoding = 'async';
     im.onload = () => { if(BG_TRACK === id){ BG[k] = im; if(k === 'frontRoad' || k.startsWith('front')) FRONT_ROAD = null; } };
@@ -279,6 +283,12 @@ function drawSide(w,h){
     let grass=ctx.createLinearGradient(0,horizon,0,roadTop+28);
     grass.addColorStop(0,'#2d5533'); grass.addColorStop(1,'#4d6b3e');
     ctx.fillStyle=grass; ctx.fillRect(0,horizon,w,roadTop-horizon+34);
+  }
+  // mid layer (art-v2 side-mid, when the track has one): plants between the far backdrop and the track,
+  // medium parallax; its transparent bottom tucks under the running surface drawn next
+  if(bgOK(BG.sideMid)){
+    const mh = roadTop * 0.9;
+    bgTile(lightCopy(BG.sideMid,'brightness(1.12) saturate(1.05)'), roadTop - mh*0.78, mh, scr*0.5, w);
   }
   // running surface: cracked lava rock, scrolls 1:1 with the track
   if(bgOK(BG.sideGround)){
