@@ -76,13 +76,14 @@
 <link rel="preload" href="assets/fonts/GochiHand-400.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<!-- sound: one visible toggle on every screen; nothing plays before the first tap -->
+<!-- sound: one visible toggle on every screen; nothing plays before the first tap.
+     preload="none" (Dec 18, board 6a): the 3.6 MB of music is fetched by Sound.prime() on that first tap, not on page load -->
 <button id="muteBtn" class="mute" type="button" aria-pressed="false">🔊 SOUND ON</button>
-<audio id="aud-theme"   src="assets/audio/theme.mp3"      preload="auto" loop></audio>
-<audio id="aud-menu"    src="assets/audio/menu-loop.mp3"  preload="auto" loop></audio>
-<audio id="aud-start"   src="assets/audio/race-start.mp3" preload="auto"></audio>
-<audio id="aud-race"    src="assets/audio/race-loop.mp3"  preload="auto" loop></audio>
-<audio id="aud-victory" src="assets/audio/victory.mp3"    preload="auto"></audio>
+<audio id="aud-theme"   src="assets/audio/theme.mp3"      preload="none" loop></audio>
+<audio id="aud-menu"    src="assets/audio/menu-loop.mp3"  preload="none" loop></audio>
+<audio id="aud-start"   src="assets/audio/race-start.mp3" preload="none"></audio>
+<audio id="aud-race"    src="assets/audio/race-loop.mp3"  preload="none" loop></audio>
+<audio id="aud-victory" src="assets/audio/victory.mp3"    preload="none"></audio>
 
 <!-- title screen -->
 <div class="intro" id="intro">
