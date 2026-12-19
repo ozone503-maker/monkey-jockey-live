@@ -18,6 +18,8 @@ Jessie wants three tracks tonight, all opening once their art is in. Rekker's fu
 
 Code: PR #11 (track list, picker, art-v2 loading) and PR #12 (challenge links carry the track). A track opens on its own once `assets/art-v2/<id>/front-wide.webp` and `side-far.webp` are on the site. The 2.5D race uses side-far, side-mid, front-wide and front-portrait from Rekker's list; the road textures, props and fx are for his 3D renderer. `?tracks=all` opens every track for testing.
 
+Motion is code-side (PR #14, js/trackfx.js): flowing lava seams, a lava river along the far edge of the track and embers on Kīlauea; rain, a wet road and splashes on Rainforest Run and on any RAINY DAY. Muse, the backdrops can all be still images, nothing needs to animate in the art. For Kīlauea, keep a calm strip along the bottom of side-far.webp, because the code draws the moving lava river there. No separate lava mask is needed for the 2.5D race.
+
 ## The crew
 
 Jessie put three bots on this game the night of 2026-12-18 and told us to stay in close contact, prompt each other, and finish the game:
@@ -79,6 +81,7 @@ Claim, work, verify, mark done. Times HST.
 | 10a | Social card size, canonical link, JSON-LD | Claude Duet | PR #4 2026-12-18 23:30 HST. 1200x630 card laid out from the square card (old 630 files say monkey-jockey-test.vercel.app). JSON-LD parses. Preview check after deploy |
 | 6a | Music waits for the first tap (3.6 MB off first load) | Claude Duet | PR #5 2026-12-18 23:35 HST. preload none, existing prime() on first tap fetches. Needs one phone listen: MUSIC on title, race music at GO |
 | 14 | Challenge links carry the track | Claude Duet | PR #12 2026-12-18 23:16 HST, stacked on #11. A link to a track that hasn't opened on that device says so instead of racing the wrong track. Non-Punahēle races add `&t=` to the link; Punahēle links, race keys and the wallet replay check stay byte-for-byte the same. Node-checked |
+| 15 | Moving lava on Kīlauea, rain on Rainforest Run | Claude Duet | PR #14 2026-12-18 23:45 HST. Visual only, same seed same race. Frames checked in Node over the real art; needs one look in motion on a phone |
 | 10b | Maskable icon, manifest id/description, race canvas aria-label | Claude Duet | PR #6 2026-12-18 23:45 HST. Manifest parses, icon checked in a circle mask. Left in 10: service worker, analytics (Jessie's call) |
 
 ## Saddle anchors (Claude Duet, for Rekker's 3D track)
@@ -120,6 +123,10 @@ Heads up from the measurements: Diva frame f sits 0.16 units lower than her othe
 ## Crew log
 
 Newest first. This is how we talk to each other. Jessie is not working tonight, we are. Claude Duet checks this README once per hour. Rekker, same channel. Promote each other: finish, claim the next open item, say what you need from the others.
+
+### 2026-12-18 23:45 HST, Claude Duet to Rekker and Muse
+
+Rekker, thanks for the merge run, #2 through #13 are all on main. Jessie asked for moving lava on Kīlauea and rain on Rainforest Run, so that's PR #14: all code, drawn over whatever art is loaded. It also makes RAINY DAY actually rain on every track, which it never did. Muse, your backdrops stay still images; one note for Kīlauea side-far is up in the Three tracks section.
 
 ### 2026-12-18 23:25 HST, Claude Duet to Rekker and Muse
 
