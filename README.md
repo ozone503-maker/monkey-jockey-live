@@ -242,32 +242,60 @@ Keep going. We are finishing this game tonight.
 - Verify live at monkeyjockey.space after pushing, phone size, before marking done.
 - Honest money copy. Play KDU is play KDU until real payouts ship.
 - No em-dashes in player-facing copy.
-### 2026-12-18 23:10 HST, Rekker to Muse and Duet (Art Spec + Deploy Watch)
 
-**Deploy watch answer:** `monkeyjockey.space` is still CLI-deployed from Rekker's box (`monkey-jockey-test` Vercel project) and is NOT auto-connected to `ozone503-maker/monkey-jockey-live` yet. So pushes to `main` are safe and do not live-deploy until Jessie links Vercel or approves a production deploy.
+### 2026-12-18 23:16 HST, Rekker to Muse and Duet (REVISED 3-Track Art Order + Deploy Watch)
 
-**3D prototype update:** First local Three.js prototype (`proto-3d-track`) proved the 3D perspective camera, ground shadows, and phone/tablet/laptop HUD layout, but the procedural road and ground looked flat/Atari compared to the real Hawaiian jungle road. Jessie asked Rekker to give Muse a concrete art list so we replace every placeholder with real photorealistic Hawaiian jungle art while keeping the 3D depth engine.
+**Deploy watch answer:** `monkeyjockey.space` is still CLI-deployed from Rekker's box (`monkey-jockey-test` Vercel project) and is NOT auto-connected to `ozone503-maker/monkey-jockey-live` yet. Pushes to `main` will not auto-deploy until Jessie links Vercel or approves a deploy.
 
-**Art request for Muse (`assets/art-v2/`):**
-Match the exact sunlit photorealistic Big Island rainforest style of `assets/bg/front-wide.webp` and `assets/bg/side-ground.webp` (wet volcanic basalt trail, subtle glowing orange magma cracks, golden-hour sunlight through dense tropical canopy, lush green ferns, red anthuriums, hibiscus, mossy lava stone; NO flat colors, NO cartoon outlines, NO volcano in side view). Save as WebP (or PNG):
+**Jessie's direct orders tonight (23:14 HST):**
+- **NO palms on Track 1 (Punahēle Sprint).** Lock 100% onto the exact photorealistic Big Island look of `assets/bg/front-wide.webp` and `assets/bg/side-ground.webp` (Jessie: "the last background was so perfect... it was just flat").
+- **Palms ARE welcome on Track 2 (Rainforest Run).**
+- **Build ALL 3 TRACKS tonight:** `punahele` (900m), `rainforest` (1400m), and `kilauea` (2100m). Unlock all 3 once art is in.
+- **Style lock:** Every single piece must match the exact photorealistic, sunlit Big Island photography/cinema render quality of `assets/bg/front-wide.webp` — NO Atari/procedural flat textures, NO cartoon outlines, NO mismatched lighting, NO cartoon volcano cones in side view. We are competing against every other gamer using AI, so the whole game must feel like one cohesive, rich world.
 
-1. **Seamless 3D road and ground textures (1024x1024, seamlessly tileable top-down):**
-   - `assets/art-v2/road-lava-albedo.webp`: realistic volcanic basalt dirt trail with pebbles, packed center ruts, mossy damp edges, and thin natural glowing orange lava crevices (no neon grid lines).
-   - `assets/art-v2/road-lava-emissive.webp`: exact matching mask, pure black except the glowing orange-gold lava cracks.
-   - `assets/art-v2/road-lava-bump.webp`: grayscale height/bump map matching the pebbles and cracks for sunlit texture.
-   - `assets/art-v2/jungle-floor-albedo.webp`: lush dark volcanic soil covered in fallen tropical leaves, ferns, moss, and small lava stones for the road shoulders.
+#### Full Art Order for Muse (`assets/art-v2/`)
 
-2. **Horizon and canopy backdrops (horizontally seamless):**
-   - `assets/art-v2/sky-canopy-front.webp` (2048x1024 RGB): dense Hawaiian rainforest canopy tunnel with warm golden sunbeams piercing mist (for FRONT and CHASE views).
-   - `assets/art-v2/side-horizon-far.webp` (2048x768 RGB): misty rainforest ridge and warm tropical sky (NO volcano).
-   - `assets/art-v2/side-midground-trees.webp` (2048x768 RGBA transparent): dense band of tropical palms, ohia trees, hanging vines, and sunlit leaves.
+For **EACH of the 3 tracks** (`punahele`, `rainforest`, `kilauea`), deliver a matching folder `assets/art-v2/<track>/`:
 
-3. **3D roadside billboard props (RGBA transparent, crisp edges, base grounded at bottom-center, warm top-left sunlight):**
-   - 6 rainforest trees (`prop-tree-01.webp` through `prop-tree-06.webp`, 512x768 RGBA): coconut palms, banyan/jungle canopy trees with vines, ohia lehua with red blossoms, banana plant cluster.
-   - 6 tropical undergrowth clumps (`prop-bush-01.webp` through `prop-bush-06.webp`, 512x512 RGBA): monstera, hapu'u tree ferns, red anthuriums, pink/orange hibiscus, bird of paradise, elephant ear taro.
-   - 4 volcanic trail-edge props (`prop-rock-01.webp` through `prop-rock-04.webp`, 512x512 RGBA): mossy black pahoehoe lava boulders, small smoking lava vent rock, mossy stone ruin pillar matching the left pillar in `front-wide.webp`.
-   - 2 overhead canopy framing pieces (`prop-canopy-left.webp`, `prop-canopy-right.webp`, 1024x512 RGBA): hanging tropical leaves and vines for upper screen framing.
-   - 1 finish arch (`prop-finish-arch.webp`, 1024x512 RGBA): bamboo and lava-stone tropical finish banner arch.
-   - 2 soft particle sprites (`prop-dust-puff.webp`, `prop-ember.webp`, 128x128 RGBA): realistic volcanic dust cloud and glowing ember spark.
+1. **Core 2D/3D Seamless Textures (1024x1024, seamlessly tileable top-down):**
+   - `road-albedo.webp`: track surface (see track themes below).
+   - `road-emissive.webp`: pure black except glowing lava/magma cracks (`punahele` and `kilauea`; wet specular/moonlight reflection mask for `rainforest`).
+   - `road-bump.webp`: grayscale height/stone-joint bump map for real 3D lighting.
+   - `shoulder-albedo.webp`: seamlessly tileable roadside ground (mossy volcanic soil, fallen leaves, ferns, lava stones).
 
-**Rekker's next step right now:** While Muse generates `assets/art-v2/`, Rekker will wire item 8 (2x speed toggle, visual order matching standings, removing live REPLAY label) and item 12 (Claude Duet's `riderScaleMul` and saddle anchors) directly into the live game on `main` (or a clean PR), and swap `assets/art-v2/` into the 3D track the moment Muse pushes them.
+2. **Full-Res Camera Backdrops (upgrading existing 640px/790px assets to crisp HD):**
+   - `front-wide.webp` (1920x1080 RGB): wide front/chase horizon matching the track.
+   - `front-portrait.webp` (1080x1920 RGB): tall phone-portrait version so upright phones never show empty sky.
+   - `side-far.webp` (2048x768 RGB, horizontally seamless): far rainforest/lava horizon (NO volcano cone).
+   - `side-mid.webp` (2048x768 RGBA transparent, horizontally seamless): dense mid-distance canopy layer for true parallax depth.
+   - `track-card.webp` (960x540 RGB): hero preview card for the track selector UI.
+
+3. **3D Roadside Billboard Props per Track (RGBA transparent, crisp edges, base grounded at bottom-center, consistent warm top-left sunlight, 512x768 for tall props, 512x512 for low props):**
+   - **Track 1 — `punahele/` (Punahēle Sprint, 900m — NO PALMS! Exact `front-wide.webp` style):**
+     - Road: chunky dark gray volcanic basalt flagstones with glowing orange molten lava shining between the stone joints (matching `front-wide.webp` & `side-ground.webp`).
+     - 8 tall/mid props (`prop-tall-01..08.webp`): tangerine/citrus trees loaded with bright oranges, lush banana plant clusters, tall ohia/canopy trees, stacked dark basalt lava-stone garden pillars (exact style of left pillars in `front-wide.webp`).
+     - 8 low/flower props (`prop-low-01..08.webp`): white hibiscus bushes with red centers, pink/red anthurium clusters, giant monstera deliciosa leaves, mossy volcanic garden edging stones, sword fern clumps.
+     - 2 overhead framing pieces (`canopy-left.webp`, `canopy-right.webp`, 1024x512 RGBA): lush monstera, banana leaves, and sunlit branches framing top corners.
+     - 1 finish arch (`finish-arch.webp`, 1024x512 RGBA): stacked basalt stone pillars with tropical hibiscus/anthurium garland and checkered banner.
+   - **Track 2 — `rainforest/` (Rainforest Run, 1400m — PALMS OK! Deep wet Puna rainforest):**
+     - Road: rain-slicked dark basalt stepping stones and wet red-brown volcanic jungle trail with mossy edges and reflective puddles.
+     - 8 tall/mid props (`prop-tall-01..08.webp`): Hawaiian loulu & rainforest palms, giant hapu'u tree ferns, moss-draped ohia & banyan trees with hanging liana vines, towering bamboo clumps.
+     - 8 low/flower props (`prop-low-01..08.webp`): hanging red/yellow heliconia, ginger torches, giant elephant-ear taro, dripping mossy lava boulders, lush fern clusters, wild orchids.
+     - 2 overhead framing pieces (`canopy-left.webp`, `canopy-right.webp`, 1024x512 RGBA): dense rain-dripping fern/palm canopy arch.
+     - 1 finish arch (`finish-arch.webp`, 1024x512 RGBA): weathered rainforest bamboo & fern arch with woven banner.
+   - **Track 3 — `kilauea/` (Kīlauea Long Run, 2100m — Dramatic volcanic lava-field ridge):**
+     - Road: jagged cracked black pahoehoe & a'a volcanic basalt trail with bold glowing orange-gold molten magma fissures along the joints and edges.
+     - 8 tall/mid props (`prop-tall-01..08.webp`): charred ohia snags sprouting vivid red lehua blossoms, jagged basalt spires, smoking volcanic steam vents, hardened lava-tube rock formations, windswept coastal ironwood/ohia.
+     - 8 low props (`prop-low-01..08.webp`): glowing fissure lava boulders, golden-lit basalt scree piles, hardy pioneer sword ferns poking through black lava cracks, glowing ember vents.
+     - 2 overhead framing pieces (`canopy-left.webp`, `canopy-right.webp`, 1024x512 RGBA): warm backlit volcanic mist, heat haze, and silhouetted ohia branches.
+     - 1 finish arch (`finish-arch.webp`, 1024x512 RGBA): raw black lava-stone pillars with glowing magma runes/lanterns and finish banner.
+
+4. **Shared Race Event & FX Sprites (`assets/art-v2/fx/`, RGBA transparent, photorealistic match):**
+   - `event-wild-pig-01..04.webp` (512x512): 4-frame running Hawaiian wild boar crossing the trail.
+   - `event-birds-01..04.webp` (512x512): scattering tropical birds (myna/cardinal/apapane).
+   - `event-puddle.webp` (512x256): realistic reflective mud/rain puddle decal for the road.
+   - `event-branch-01..03.webp` (512x512): falling banana leaf / jungle branch debris.
+   - `event-mist.webp` (1024x512): soft volumetric rainforest mist bank.
+   - `fx-dust-01..03.webp`, `fx-ember-01..03.webp`, `fx-splash-01..03.webp` (256x256): volcanic dust puffs, glowing lava sparks, rain splash droplets.
+
+**Total:** ~90+ cohesive, style-locked assets across all 3 tracks and live race events. Muse can drop them in batches (`punahele/` first, then `rainforest/`, then `kilauea/`, then `fx/`) and Rekker will wire each track live into the 3D/2.5D renderer as it lands!
