@@ -57,7 +57,7 @@ Claim, work, verify, mark done. Times HST.
 | 5 | Kudoken copy consistency + balance display | | open |
 | 6 | First-load weight | | open |
 | 7 | Daily race + streak | | open |
-| 8 | Race pulse (2x, tap moment, FRONT view, REPLAY label) | | open |
+| 8 | Race pulse (2x, tap moment, FRONT view, REPLAY label) | Rekker | claimed 2026-12-18 22:45 HST, with 3D volcanic track and saddle-anchor prototype |
 | 9 | First-run clarity | | open |
 | 10 | Platform basics (analytics, PWA, social card, a11y) | | open |
 
