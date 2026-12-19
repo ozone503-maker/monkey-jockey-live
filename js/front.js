@@ -471,6 +471,7 @@ function drawFront(w, h){
     ctx.beginPath(); ctx.moveTo(w/2 - halfRoad(0), horizon); ctx.lineTo(w/2 + halfRoad(0), horizon);
     ctx.lineTo(w/2 + halfRoad(1.08), h); ctx.lineTo(w/2 - halfRoad(1.08), h); ctx.closePath(); ctx.fill();
   }
+  if(typeof fxFrontLava === 'function') fxFrontLava(w, h, cam0, roadHalf);   // Kīlauea: glowing cracks across the road
   if(!sim) return;
   const dist = sim.track.distance;
   /* Oct 23: camera ref follows the leader with a critically damped spring (no snaps on lead changes);
@@ -524,6 +525,7 @@ function drawFront(w, h){
     const x = w/2 + laneFrontX(r) * laneHalf(Math.min(p.k, 1.05));   // shared lane index, mirrored for the facing camera
     frontRacer(r, x, p.y, s, gaitPhase(r));
   });
+  if(typeof fxAir === 'function') fxAir('front', w, h, horizon);   // rain, splashes, embers
   // No name/place tags over the racers (Jessie, Oct 5: too much clutter).
   // Names + live places are in the standings list under the canvas.
 }

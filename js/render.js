@@ -300,6 +300,7 @@ function drawSide(w,h){
     ctx.strokeStyle='#3a4a40'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(0,roadTop); ctx.lineTo(w,roadTop); ctx.stroke();
   }
+  if(typeof fxGround === 'function') fxGround('side', w, h, roadTop, scr);   // track effects: lava, wet road (js/trackfx.js)
   if(bgOK(BG.sideFar)) sideFringe(w, roadTop, scr*0.25, sS);   // side-edge v1: jungle overlaps the track's far edge
   if(!sim)return;
   // scrolling road dashes every 10 m (two rows) + distance boards every 100 m
@@ -343,6 +344,7 @@ function drawSide(w,h){
     const ph = clamp(h*0.15, 44, 120), tw = BG.sidePlants.naturalWidth*ph/BG.sidePlants.naturalHeight;
     bgTile(BG.sidePlants, h - ph*0.86, ph, scr*1.45, w, tw*0.55);   // leaf tips just brush the front lane's paws
   }
+  if(typeof fxAir === 'function') fxAir('side', w, h, roadTop, placed);   // rain, splashes, embers over the racers
   // progress strip
   ctx.fillStyle='rgba(4,10,7,.75)'; ctx.fillRect(12,h-30,w-24,20);
   sim.racers.forEach((r,i)=>{
