@@ -1,0 +1,1256 @@
+:root{
+  --pink:#e0517d;--green:#8abd39;--wood:#674224;--cream:#f4e5c3;
+  --basalt:#1a1c1b;--basalt2:#2a2e2c;--charcoal:#121514;
+  --lehua:#c83c4b;--ginger:#e85e3a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--charcoal);color:white;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{min-height:100vh;background:linear-gradient(#17351e 0%,#0b1810 45%,#111 100%)}
+header{text-align:center;padding:16px 10px 8px}
+.logo{font-weight:1000;font-size:clamp(34px,8vw,68px);line-height:.82;text-shadow:0 4px 0 #25170f}
+.logo .a{color:var(--pink)}.logo .b{color:var(--green)}
+.tag{display:inline-block;margin-top:10px;background:#50341f;border:2px solid #8b6747;border-radius:8px;padding:5px 12px;color:#f6e8cc;font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 10px 12px}
+.ctl{background:rgba(14,27,18,.92);border:1px solid #ffffff20;padding:7px;border-radius:12px;display:flex;gap:6px;align-items:center}
+select,input{background:#f4ead4;color:#172018;border:0;border-radius:8px;padding:10px;min-height:42px}
+button{border:0;border-radius:9px;padding:11px 14px;min-height:42px;font-weight:900;cursor:pointer}
+.primary{background:var(--pink);color:#fff}.secondary{background:#dbc8a6;color:#261b10}
+.active{outline:3px solid var(--green)}
+main{max-width:1180px;margin:auto;padding:0 10px 24px}
+.stage{position:relative;border:4px solid #5c4030;border-radius:15px;overflow:hidden;background:#27452e;box-shadow:0 0 0 1px #1a1510}
+.stage canvas{display:block;width:100%;height:auto}
+.hud{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;max-width:38%}
+.badge{background:#0d1711e6;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:900;border:1px solid #ffffff15}
+.track-select{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.track-card{background:linear-gradient(160deg,#1e2a22,#141c18);border:2px solid #3d4f42;border-radius:14px;padding:14px;position:relative;overflow:hidden}
+.track-card.active{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.track-card.locked{opacity:.72;filter:grayscale(.35)}
+.track-card h3{margin:0 0 4px;font-size:18px}
+.track-card .meta{font-size:12px;color:#a8bbae}
+.track-card .lock{position:absolute;top:12px;right:12px;background:#000a;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800}
+.volcano-hint{font-size:11px;color:#8fa89a;margin-top:8px;font-style:italic}
+.lineup{background:linear-gradient(160deg,#1e2a22,#141c18);border:2px solid #3d4f42;border-radius:14px;padding:12px;margin:14px 0}
+.lineup-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.lineup-head strong{font-size:15px}
+.lineup-head span{font-size:11px;color:#8fa89a;font-style:italic;margin-right:auto}
+.lineup-head button{padding:8px 12px;min-height:36px;font-size:12px}
+.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px}
+.entry{display:grid;grid-template-columns:26px 1fr 1fr;gap:8px;align-items:stretch;background:#17261c;border:1px solid #ffffff14;border-radius:9px;padding:8px}
+.entry .num{grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:1000;color:#f4d891;font-size:13px}
+.entry .swatch{width:100%;height:8px;border-radius:3px}
+.face{width:44px;height:44px;flex:none;border-radius:50%;background:#0f1a14;border:2px solid #ffffff1f}
+.face-todo{border-style:dashed;border-color:#f4d89166}
+.pick{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;background:#1e3226;border:1px solid #ffffff1a;border-radius:9px;padding:7px 9px;color:#fff;font-weight:600;min-height:60px}
+.pick:active{background:#264030}
+.pt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pl{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#8fa89a;font-weight:800}
+.pv{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:430px){.entry{grid-template-columns:26px 1fr}}
+
+/* character chooser sheet */
+.chooser{position:fixed;inset:0;z-index:50;background:#050a07d9;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.chooser[hidden]{display:none}
+.sheet{width:100%;max-width:640px;max-height:82vh;display:flex;flex-direction:column;background:#152018;border:2px solid #3d4f42;border-radius:16px;overflow:hidden}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #ffffff14}
+.sheet-head strong{font-size:15px;margin-right:auto}
+.sheet-head button{background:#26382c;color:#dbe6dd;padding:6px 12px;min-height:34px;border-radius:8px;font-size:16px}
+.sheet .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;padding:12px;overflow:auto}
+.opt{display:flex;align-items:center;gap:9px;text-align:left;background:#17261c;border:2px solid transparent;border-radius:11px;padding:8px;color:#fff;min-width:0}
+.opt.selected{border-color:var(--green);background:#1e3626}
+.opt strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt em{display:block;font-style:normal;font-size:9.5px;color:#8fa89a;letter-spacing:.02em;margin-top:2px}
+.opt .txt{min-width:0}
+.rankings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.rank{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;align-items:center;background:#17261c;border:1px solid #ffffff14;border-radius:9px;padding:8px}
+.pos{font-size:20px;font-weight:1000;width:28px;color:#f4d891}
+.names{min-width:0}.names strong,.names span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.names span{font-size:12px;color:#aebfb4}
+.meter{grid-column:2;width:100%;height:6px;border-radius:8px;background:#33423a;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--green)}
+.results{display:none;margin-top:10px;background:#efdfbd;color:#251b11;border-radius:12px;padding:14px}
+.results h2{margin:0 0 8px}
+.note{text-align:center;color:#afc0b6;font-size:12px;margin-top:12px}
+.logbox{margin-top:12px;background:#0f1a14;border:1px solid #ffffff14;border-radius:10px;padding:10px;font-size:11px;max-height:220px;overflow:auto;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(max-width:650px){.rankings{grid-template-columns:1fr}.ctl{width:100%;justify-content:center}}
+
+/* ---- team select ---- */
+.team-select{background:linear-gradient(160deg,#1e2a22,#141c18);border:2px solid #3d4f42;border-radius:16px;padding:14px;margin-bottom:12px}
+.tsec{margin-bottom:14px}
+.tsec h4{margin:0 0 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#8fae9c}
+.chargrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chartile{background:#17261c;border:2px solid #ffffff14;border-radius:12px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;color:inherit;font:inherit;transition:border-color .12s,background .12s}
+.chartile img{width:100%;height:auto;max-width:76px;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#cfe6fa;border:0}
+.chartile b{font-size:11px;font-weight:800;line-height:1.15;text-align:center;word-break:break-word}
+.chartile.selected{border-color:var(--green);background:#1d3626}
+.chartile .face-todo{outline:2px dashed #ffffff2e;outline-offset:-2px}
+.tfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #ffffff14;padding-top:12px}
+.yourteam{flex:1;min-width:0;font-size:13px;color:#cfe0d5;font-weight:700}
+.tfoot .primary{padding:12px 26px;font-size:15px}
+.rank.you{border-color:var(--green);background:#1d3626}
+.rank.you .pos{color:#fff}
+/* everything that is menu, not race */
+body.racing .team-select,
+body.racing .track-select,
+body.racing .note,
+body.racing header .tag{display:none}
+
+/* ---- menu reel ---- */
+.team-select{position:relative;overflow:hidden}
+.reel{position:absolute;inset:0;z-index:0;pointer-events:none}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity 1.1s ease}
+.reel video.on{opacity:.30}
+.reel-fade{position:absolute;inset:0;background:
+  linear-gradient(160deg,#1e2a22cc,#141c18ee)}
+.team-select .tsec,.team-select .tfoot{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.reel{display:none}}
+
+/* ---- title screen ---- */
+.intro{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0b100d;
+  display:flex;align-items:center;justify-content:center;
+  opacity:1;transition:opacity .55s ease}
+.intro.gone{opacity:0;pointer-events:none}
+.intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.intro-scrim{position:absolute;inset:0;background:
+  radial-gradient(120% 90% at 50% 45%,#0b100d33,#0b100de6 72%),
+  linear-gradient(180deg,#0b100dbb,#0b100d55 40%,#0b100dee)}
+.intro-body{position:relative;text-align:center;padding:24px;max-width:560px}
+.intro-logo span,.intro-logo em{display:block;font-style:normal;font-weight:1000;
+  line-height:.92;letter-spacing:.06em;text-shadow:0 4px 22px #000c}
+.intro-logo span{font-size:clamp(30px,11vw,62px);color:#f4d891}
+.intro-logo em{font-size:clamp(38px,14vw,80px);color:#fff}
+.intro-tag{margin-top:14px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  color:#a9c2b3}
+.intro-cta{margin-top:26px;padding:15px 46px;font-size:16px;letter-spacing:.12em}
+.intro-sub{margin-top:16px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:#7f948a}
+body.intro-open{overflow:hidden}
+
+/* ============================================================
+   Fix 7 — layout: HUD strip, results before standings, phone fit
+   ============================================================ */
+main{display:flex;flex-direction:column}
+.team-select{order:1}.hud{order:2}.stage{order:3}.results{order:4}.rankings{order:5}
+.track-select{order:6}.logbox{order:7}.note{order:8}
+.hud{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;max-width:none;margin:0 0 8px;pointer-events:auto}
+.results .res-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.results .res-actions button{min-height:38px;padding:8px 14px;font-size:13px}
+.results ol{margin:0;padding-left:22px}
+.results li{margin:2px 0}
+
+@media(max-width:650px){
+  header{padding:8px 10px 2px}
+  .logo{font-size:30px;line-height:.95;text-shadow:0 2px 0 #25170f}
+  .logo br{display:none}
+  .logo .b{margin-left:.22em}
+  header .tag{display:none}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 10px 8px}
+  .ctl{width:auto;padding:5px;gap:5px;justify-content:center;min-width:0}
+  .ctl label{font-size:11px}
+  select,input{min-height:36px;padding:6px 8px;min-width:0;width:100%}
+  .ctl button{min-height:38px;padding:8px 6px;font-size:12px;flex:1}
+  /* menu: weather + seed; race: camera + replay/team (one row each) */
+  body:not(.racing) .ctl-race,body:not(.racing) .ctl-cam{display:none}
+  body.racing .ctl-weather,body.racing .ctl-seed{display:none}
+  .team-select{padding:10px;margin-bottom:8px}
+  .tsec{margin-bottom:8px}
+  .tsec h4{margin:0 0 6px;font-size:11px}
+  .chargrid{gap:6px}
+  .chartile{padding:4px 3px 6px;gap:3px}
+  .chartile img{max-width:54px}
+  .chartile b{font-size:10.5px}
+  .tfoot{padding-top:8px;gap:8px}
+  .tfoot .primary{padding:12px 30px}
+  .hud{gap:4px;margin-bottom:6px}
+  .badge{font-size:10.5px;padding:4px 7px;border-radius:7px}
+  .stage{border-width:3px;border-radius:12px}
+  .rankings{grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+  .rank{grid-template-columns:20px minmax(0,1fr);padding:5px 6px;gap:1px 6px}
+  .pos{font-size:15px;width:20px}
+  .names strong{font-size:12px}
+  .names span{font-size:10px}
+  .meter{height:4px;margin-top:2px}
+  .results{padding:10px 12px;font-size:13px}
+  .results h2{font-size:17px;margin-bottom:4px}
+  .track-select{gap:8px;margin:10px 0}
+  .track-card{padding:10px}
+}
+
+/* ---- sound toggle (visible on every screen, above the title) ---- */
+.mute{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:130;
+  display:flex;align-items:center;gap:6px;padding:7px 11px;min-height:36px;border-radius:999px;
+  background:#0d1711e6;color:#fff;border:1.5px solid #ffffff40;font:800 11px system-ui;letter-spacing:.08em;cursor:pointer}
+.mute.off{color:#f4d891;border-color:#f4d89166}
+.mute span{font-size:15px;line-height:1}
+
+/* ---- victory screen: podium + RUN IT BACK ---- */
+.logbox{display:none}                          /* dev log stays in the DOM, not shown to players */
+.results{position:relative;overflow:hidden;background:linear-gradient(170deg,#102A5C,#35163F);color:#fff;border:2px solid #2AA8FF66}
+.vic-head{text-align:center;position:relative;z-index:1}
+.vic-k{font:1000 13px system-ui;letter-spacing:.3em;color:#f4d891}
+.results .vic-head h2{margin:4px 0 2px;font-size:clamp(20px,5.5vw,30px);color:#fff}
+.photo{display:inline-block;margin:4px 0;padding:3px 10px;border-radius:999px;background:#E0517D;font:900 11px system-ui;letter-spacing:.08em}
+.vic-you{font:800 13px system-ui;color:#bfe3ff;margin-top:2px}.vic-you.won{color:#b8f07a;font-size:16px}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:12px 0 10px;position:relative;z-index:1}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod-art{position:relative;width:100%;max-width:120px;aspect-ratio:1}
+.pod-dog{width:100%;height:100%;object-fit:cover;border-radius:14px;border:3px solid #ffffffcc;box-shadow:0 6px 16px #0008}
+.pod-rider{position:absolute;right:-8%;bottom:-10%;width:52%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px #0009}
+.p1 .pod-dog{border-color:#f4d891}.p1 .pod-rider{border-color:#f4d891}
+.pod-name{margin-top:12px;min-width:0;width:100%}
+.pod-name strong,.pod-name span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-name strong{font-size:14px}.pod-name span{font-size:11px;color:#cfe3f5}
+.pod-time{font:700 11px ui-monospace,monospace;color:#bfe3ff;margin:2px 0 4px}
+.pod-step{width:100%;border-radius:10px 10px 0 0;font:1000 18px system-ui;color:#102A5C;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
+.p1 .pod-step{height:78px;background:linear-gradient(#ffe7a0,#f4c542)}
+.p2 .pod-step{height:56px;background:linear-gradient(#f2f5f8,#b9c3cc)}
+.p3 .pod-step{height:40px;background:linear-gradient(#f3c9a0,#c8834a)}
+.pod.you .pod-name strong{color:#b8f07a}
+.results .res-actions{justify-content:center;position:relative;z-index:1}
+.results .res-actions .primary{font-size:15px;padding:12px 26px;background:#E0517D;color:#fff}
+.off-h{margin:12px 0 4px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#bfe3ff;position:relative;z-index:1}
+.results ol{position:relative;z-index:1}
+.results li img{width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:6px;object-fit:cover}
+.results li.you{color:#b8f07a}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:0}
+.confetti i{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;opacity:.9;animation:mjfall 2.8s ease-in forwards}
+.confetti i:nth-child(3n){background:#E0517D}.confetti i:nth-child(3n+1){background:#2AA8FF}.confetti i:nth-child(3n+2){background:#f4d891}
+.confetti i:nth-child(1){left:0%;animation-delay:0.00s}.confetti i:nth-child(2){left:37%;animation-delay:0.18s}.confetti i:nth-child(3){left:74%;animation-delay:0.36s}.confetti i:nth-child(4){left:11%;animation-delay:0.54s}.confetti i:nth-child(5){left:48%;animation-delay:0.72s}.confetti i:nth-child(6){left:85%;animation-delay:0.90s}.confetti i:nth-child(7){left:22%;animation-delay:0.00s}.confetti i:nth-child(8){left:59%;animation-delay:0.18s}.confetti i:nth-child(9){left:96%;animation-delay:0.36s}.confetti i:nth-child(10){left:33%;animation-delay:0.54s}.confetti i:nth-child(11){left:70%;animation-delay:0.72s}.confetti i:nth-child(12){left:7%;animation-delay:0.90s}.confetti i:nth-child(13){left:44%;animation-delay:0.00s}.confetti i:nth-child(14){left:81%;animation-delay:0.18s}.confetti i:nth-child(15){left:18%;animation-delay:0.36s}.confetti i:nth-child(16){left:55%;animation-delay:0.54s}.confetti i:nth-child(17){left:92%;animation-delay:0.72s}.confetti i:nth-child(18){left:29%;animation-delay:0.90s}
+@keyframes mjfall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+@media(max-width:650px){.mute{top:auto;bottom:max(10px,env(safe-area-inset-bottom));right:10px;padding:6px 10px;font-size:10px}}
+
+/* ============================================================
+   super-v3: moving title, picker showcase + attribute ratings, podium stands
+   Palette per design/UI-PALETTE.md: juicy blue #2AA8FF, pink #E0517D,
+   dark blue #102A5C, plum #35163F, basalt #4B5257.
+   ============================================================ */
+.intro video{animation:kb 22s ease-in-out infinite alternate;transform-origin:60% 45%}
+@keyframes kb{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.16) translate(-3%,-2%)}}
+.intro-parade{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%;pointer-events:none}
+.intro-body{animation:rise .9s cubic-bezier(.2,.9,.3,1.2) both;margin-bottom:22vh}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.intro-logo span{animation:glow 3s ease-in-out infinite}
+.intro-logo em{animation:glow 3s ease-in-out .5s infinite}
+@keyframes glow{0%,100%{text-shadow:0 4px 22px #000c}50%{text-shadow:0 4px 22px #000c,0 0 26px #2AA8FFaa}}
+.intro-cta{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #E0517Dcc}70%,100%{box-shadow:0 0 0 14px #E0517D00}}
+.intro-music{display:block;margin:12px auto 0;min-height:34px;padding:7px 14px;border-radius:999px;
+  background:#102A5Ccc;color:#bfe3ff;border:1px solid #2AA8FF88;font-size:12px;letter-spacing:.12em;
+  animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+.intro.music-on .intro-music{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.intro video,.intro-body,.intro-logo span,.intro-logo em,.intro-cta,.intro-music{animation:none}}
+
+/* picker: your-team showcase */
+/* super-v5: three columns (dog | stats | rider), no overlap */
+.showcase{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,23%) minmax(0,1fr) minmax(0,25%);gap:7px;align-items:center;
+  background:linear-gradient(150deg,#102A5Cf2,#35163Ff2);border:2px solid #2AA8FF66;border-radius:16px;padding:9px 9px 10px;margin-bottom:12px}
+.sc-k{grid-column:1/-1;font:1000 11px system-ui;letter-spacing:.28em;color:#2AA8FF}
+.sc-dw{min-width:0}
+.sc-dog{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 5px 12px #0008;background:#cfe6fa;box-sizing:border-box}
+.sc-rw{position:relative;align-self:stretch;min-width:0;min-height:120px}
+.sc-rider{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 7px #000b)}
+.sc-stats{display:flex;flex-direction:column;gap:7px;min-width:0}
+.sc-col{min-width:0}
+.sc-col h5{margin:0 0 2px;font-size:13px;color:#fff;display:flex;align-items:baseline;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-col h5{height:17px;line-height:17px}
+.sc-col h5.long{font-size:11px}
+.sc-col h5 small{font-size:8px;letter-spacing:.18em;color:#E0517D;flex:none}
+.rb{display:grid;grid-template-columns:44px minmax(0,1fr) 13px;align-items:center;gap:4px;font-size:8.5px;line-height:1.45}
+.rb-l{color:#bfd3ea;font-weight:800;letter-spacing:.03em;white-space:nowrap;overflow:hidden}
+.rb-pips{display:grid;grid-template-columns:repeat(10,1fr);gap:1.5px}
+.rb-pips i{height:6px;border-radius:2px;background:#ffffff1f}
+.rb-pips i.on{background:linear-gradient(#5cc2ff,#2AA8FF)}
+.sc-col:last-child .rb-pips i.on{background:linear-gradient(#ff7fa3,#E0517D)}
+.rb-v{font:900 11px system-ui;color:#fff;text-align:right}
+/* tiles: mini rating bars under each name */
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:100%;padding:0 2px}
+.mb{display:flex;flex-direction:column;align-items:center;gap:1px}
+.mb em{font:800 7px system-ui;letter-spacing:-.02em;font-style:normal;color:#ffffff99}
+.mb i{display:block;width:100%;height:16px;border-radius:2px;background:#ffffff18;position:relative;overflow:hidden}
+.mb i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--v)*100%);background:#2AA8FF}
+#riderGrid .mb i::after{background:#E0517D}
+.chartile.selected{border-color:#2AA8FF;background:#14325e;box-shadow:0 0 0 2px #2AA8FF55}
+
+/* podium: three stands */
+.podium{grid-template-columns:1fr 1.12fr 1fr;gap:6px;padding:26px 4px 0;border-radius:16px;overflow:hidden;
+  background:radial-gradient(60% 70% at 50% 30%,#2AA8FF33,#0000 70%),linear-gradient(#102A5C00,#102A5C88)}
+.pod-lights{position:absolute;inset:0;pointer-events:none;background:
+  conic-gradient(from 200deg at 20% -10%,#fff0 0 10deg,#ffffff14 14deg,#fff0 22deg),
+  conic-gradient(from 140deg at 80% -10%,#fff0 0 10deg,#ffffff14 14deg,#fff0 22deg)}
+.pod{position:relative}
+.pod-trophy{font-size:28px;line-height:1;margin-bottom:2px;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 6px #0009)}
+.pod-art{max-width:118px}
+.pod-dog{width:76%;height:auto;aspect-ratio:1;display:block}
+.pod-rider{right:-14%;bottom:-6%;width:auto;height:74%;aspect-ratio:auto;object-fit:contain;border-radius:0;border:0;box-shadow:none;filter:drop-shadow(0 4px 6px #000b)}
+.pod-name{margin-top:10px}
+.pod-stand{width:100%;margin-top:6px}
+.pod-top{height:10px;border-radius:6px 6px 0 0;transform:perspective(60px) rotateX(28deg);transform-origin:bottom}
+.pod-face{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;color:#102A5C;box-shadow:inset 0 -10px 18px #0003}
+.pod-face b{font:1000 30px/1 system-ui}.pod-face small{font:1000 11px system-ui;letter-spacing:.15em}
+.pod-name .pod-time{margin:1px 0 0;font:800 10px ui-monospace,monospace;color:#bfe3ff}
+.p1 .pod-top{background:#fff2c2}.p1 .pod-face{height:118px;background:linear-gradient(#ffe7a0,#f4c542 70%,#d9a521)}
+.p2 .pod-top{background:#ffffff}.p2 .pod-face{height:86px;background:linear-gradient(#f2f5f8,#b9c3cc 70%,#9aa6b0)}
+.p3 .pod-top{background:#ffe1c4}.p3 .pod-face{height:62px;background:linear-gradient(#f3c9a0,#c8834a 70%,#a9672f)}
+.p1 .pod-art{max-width:134px}
+/* standing full-body card art (Erv sample): tuck it in so it stays over its own stand */
+.pod-rider.tall{right:-7%;bottom:-4%;height:88%}
+.p1{z-index:2}
+.pod.you .pod-face{outline:3px solid #2AA8FF;outline-offset:-3px}
+.pod-step{display:none}
+@media (min-width:900px){
+  .showcase{grid-template-columns:170px minmax(0,1fr) 150px;gap:18px;padding:12px 18px;max-width:780px;margin:0 auto 14px}
+  .sc-col h5{font-size:15px;height:20px;line-height:20px}
+  .sc-col h5.long{font-size:13px}
+  .rb{grid-template-columns:64px minmax(0,1fr) 18px;font-size:10.5px;gap:6px}
+  .rb-pips{gap:2px}.rb-pips i{height:8px}
+  .rb-v{font-size:12px}
+  .podium{max-width:640px;margin:14px auto 12px}
+  .pod-art{max-width:150px}.p1 .pod-art{max-width:170px}
+  .mini{max-width:120px}
+}
+
+/* ---- replay + share (js/replay.js) ---- */
+.replaybar{order:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;padding:6px 8px;border-radius:10px;
+  background:#2a1430;border:1.5px solid #e0517d88;font:800 12px system-ui}
+.replaybar[hidden]{display:none}
+.rp-tag{background:#e0517d;color:#fff;border-radius:999px;padding:4px 9px;letter-spacing:.06em}
+.rp-rec{display:none;color:#ff5a5a;letter-spacing:.06em;animation:rpblink 1s steps(2) infinite}
+body.recording .rp-rec{display:inline}
+body.recording .rp-btns [data-sp]{display:none}
+@keyframes rpblink{50%{opacity:.25}}
+.rp-info{color:#f4d891;flex:1;min-width:90px;font-weight:700}
+.rp-btns{display:flex;gap:5px;margin-left:auto}
+.rp-btns button{min-height:34px;min-width:44px;padding:6px 9px;font-size:12px}
+.rp-btns button.on{background:#8abd39;color:#10200d;outline:none}
+.vic-replay{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#ffffff1f;font:800 11px system-ui;letter-spacing:.06em;color:#f4d891}
+.results .res-actions .primary.share{background:#2AA8FF;color:#071a2e}
+body.mjsheet-open{overflow:hidden}
+.mjsheet{position:fixed;inset:0;z-index:140;display:flex;align-items:flex-end;justify-content:center;background:#000a;padding:0}
+.mjsheet[hidden]{display:none}
+.sh-card,.ch-card{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;box-sizing:border-box;
+  background:linear-gradient(170deg,#102A5C,#35163F);color:#fff;border:2px solid #2AA8FF66;border-bottom:0;
+  border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
+.sh-card h3,.ch-card h3{margin:2px 0 8px;font-size:20px}
+.sh-x{position:absolute;top:8px;right:8px;min-width:40px;min-height:40px;border-radius:50%;background:#ffffff1f;color:#fff;font-size:16px}
+.sh-vid{display:block;margin:0 auto;height:min(42vh,360px);aspect-ratio:1/1;border-radius:12px;background:#000;border:2px solid #ffffff33}
+.sh-meta{font:700 10.5px system-ui;color:#a9c2b3;margin-top:4px}
+.sh-text{font-size:13px;color:#dfe9ff;margin:8px 0 10px}
+.sh-note{font-size:13px;color:#f4d891}
+.sh-main{width:100%;min-height:46px;font-size:15px;letter-spacing:.06em}
+.sh-btn{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;text-decoration:none;font:800 13px system-ui;color:#fff;background:#ffffff1f}
+.sh-save{margin-top:8px;color:#261b10;background:#dbc8a6}
+.sh-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.sh-x-tw{background:#000;border:1px solid #ffffff44}.sh-fb{background:#1877f2}.sh-wa{background:#1fa855}
+.sh-link{display:flex;gap:6px;margin-top:8px}
+.sh-link input{flex:1;min-width:0;min-height:40px;border-radius:10px;border:1px solid #ffffff44;background:#0d1711;color:#fff;padding:0 8px;font-size:11.5px}
+.sh-link button{min-height:40px;padding:0 12px;font-size:12px;white-space:nowrap}
+.sh-ig{font-size:11.5px;color:#bfe3ff;margin:10px 0 0;line-height:1.4}
+.ch-card{align-self:center;border-radius:18px;border-bottom:2px solid #2AA8FF66;max-width:360px;margin:16px}
+.ch-k{font:1000 12px system-ui;letter-spacing:.3em;color:#f4d891}
+.ch-card p{font-size:13.5px;color:#dfe9ff;line-height:1.45}
+.ch-card button{display:block;width:100%;min-height:44px;margin-top:8px;font-size:14px}
+.ch-skip{background:none;color:#a9c2b3;font-size:12px!important;min-height:36px!important}
+
+/* ---- Post to all (js/postforme.js) ---- */
+.sh-pfm{background:linear-gradient(90deg,#e0517d,#8abd39);color:#fff;margin-bottom:2px}
+.sh-pfm:disabled{opacity:.45;cursor:not-allowed}
+.pfm-card{text-align:left}
+.pfm-card h3,.pfm-card .sh-text,.pfm-card .sh-meta{text-align:center}
+.pf-vid{height:min(30vh,240px)}
+.pf-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pf-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#ffffff14}
+.pf-name{flex:1;display:flex;flex-direction:column;font-size:14px}
+.pf-name small{color:#a9c2b3;font-size:11px;font-weight:600}
+.pf-row button{min-height:38px;padding:6px 12px;font-size:12px}
+.pf-ok{color:#b8f07a;font:800 12px system-ui}.pf-ok a{color:#b8f07a}
+.pf-bad{color:#ff8f8f;font:800 12px system-ui;max-width:55%}
+.pf-wait{color:#f4d891;font:800 12px system-ui}
+.pf-err{color:#ffb4b4;font-size:12.5px;margin:6px 0}
+.pf-note{color:#bfe3ff;font-size:12px;margin:6px 0;line-height:1.4}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pf-chip{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:999px;background:#ffffff1a;font:800 12px system-ui;cursor:pointer;min-height:36px}
+.pf-chip input{width:18px;height:18px;accent-color:#8abd39}
+.pf-chip img{width:24px;height:24px;border-radius:50%}
+.pf-chip span{display:flex;flex-direction:column;line-height:1.1}.pf-chip small{color:#a9c2b3;font-weight:600;font-size:10.5px}
+.pf-lab{display:block;font:800 12px system-ui;color:#f4d891;margin:10px 0 4px;letter-spacing:.04em}
+.pf-cap,.pf-in{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #ffffff44;background:#0d1711;color:#fff;padding:9px 10px;font:500 14px system-ui;min-height:42px}
+.pf-cap{resize:vertical}
+.pf-checks{display:flex;gap:14px;flex-wrap:wrap;font:700 13px system-ui}
+.pf-checks label{display:flex;gap:6px;align-items:center;min-height:36px}
+.pf-checks input,.pf-switch input{width:20px;height:20px;accent-color:#8abd39;flex:none}
+.pf-col{flex-direction:column;gap:4px;margin:4px 0 0 28px}
+.pf-col span,.pf-switch span{display:flex;flex-direction:column;font-size:13px}
+.pf-col small,.pf-switch small{color:#a9c2b3;font-weight:600;font-size:11px}
+.pf-switch{display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+.pf-tt-acct{text-align:center;font-size:13px;color:#dfe9ff;margin:-2px 0 8px}
+.pf-consent{font-size:12px;color:#dfe9ff;margin:12px 0 4px}.pf-consent a{color:#7cc7ff}
+.pf-spin{width:38px;height:38px;margin:14px auto;border-radius:50%;border:4px solid #ffffff33;border-top-color:#8abd39;animation:pfspin 1s linear infinite}
+@keyframes pfspin{to{transform:rotate(360deg)}}
+.pfm-card .ch-skip{display:block;width:100%;margin-top:4px;background:none;color:#a9c2b3;font-size:12px;min-height:36px}
+
+/* ---- high scores (js/highscores.js) ---- */
+.intro-hs{display:block;margin:12px auto 0;min-height:40px;padding:8px 18px;border-radius:999px;font-size:13px;letter-spacing:.08em}
+.hs-entry{max-width:420px;margin:14px auto;padding:14px;border-radius:16px;text-align:center;
+  background:linear-gradient(170deg,#102A5C,#35163F);border:2px solid #2AA8FF66;box-sizing:border-box}
+.hs-k{font:1000 12px system-ui;letter-spacing:.3em;color:#f4d891}
+.hs-time{font:1000 38px system-ui;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 #e0517d}
+.hs-duo{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0;font-weight:800;font-size:14px}
+.hs-duo img,.hs-faces img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#0d1711;border:2px solid #ffffff44}
+.hs-pb{color:var(--green);font:900 13px system-ui;margin:4px 0}
+.hs-sub{color:#a9c2b3;font-size:12.5px;margin:4px 0}
+.hs-form{display:flex;gap:8px;margin-top:10px}
+.hs-form input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:2px solid #ffffff44;background:#0d1711;color:#fff;
+  padding:0 12px;font-size:17px;font-weight:800}
+.hs-form input:focus{outline:none;border-color:var(--green)}
+.hs-form button{min-height:46px;padding:0 20px;font-size:15px;letter-spacing:.06em}
+.hs-msg{min-height:18px;margin-top:8px;font-size:13px;font-weight:700}
+.hs-msg.ok{color:var(--green)}.hs-msg.bad{color:#ff8fa8}
+.hs-link{margin-top:4px;background:none;color:#bfe3ff;font:800 13px system-ui;min-height:36px;letter-spacing:.06em}
+.hs-card{align-self:stretch;max-height:none;height:100%;border-radius:0;border:0;display:flex;flex-direction:column}
+@media(min-width:520px){.hs-card{align-self:center;height:auto;max-height:90vh;border-radius:18px;border:2px solid #2AA8FF66}}
+.hs-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 10px}
+.hs-tab{min-height:40px;border-radius:10px;background:#ffffff1f;color:#fff;font:900 12px system-ui;letter-spacing:.06em}
+.hs-tab.on{background:var(--pink)}
+.hs-body{flex:1;overflow:auto;text-align:left}
+.hs-list{list-style:none;margin:0;padding:0}
+.hs-list li{display:flex;align-items:center;gap:8px;padding:7px 8px;margin-bottom:5px;border-radius:10px;background:#ffffff12}
+.hs-list li.top1{background:#f4d89133}.hs-list li.top2{background:#dbe6f02a}.hs-list li.top3{background:#e8a06a2a}
+.hs-rk{width:22px;text-align:center;font:1000 15px system-ui;color:#f4d891}
+.hs-faces{display:flex}.hs-faces img+img{margin-left:-8px}
+.hs-who{flex:1;min-width:0;display:flex;flex-direction:column}
+.hs-who strong{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-who small,.hs-t small{font-size:11px;color:#a9c2b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-t{display:flex;flex-direction:column;align-items:flex-end;font:900 14px ui-monospace,monospace}
+.hs-h{margin:10px 0 6px;font:900 12px system-ui;letter-spacing:.14em;color:#f4d891}
+.hs-empty,.hs-note{text-align:center;color:#a9c2b3;font-size:13px}
+.hs-note{color:#f4d891;margin:0 0 8px}
+
+/* ---- nit1 (Oct 17 2026): ENTER = two lowercase lines "aloha" / "lets race" ---- */
+.intro-cta{display:block;margin-left:auto;margin-right:auto;padding:12px 46px;line-height:1.08;text-transform:none;letter-spacing:.06em}
+.intro-cta span{display:block}
+.intro-cta span:first-child{font-size:21px;letter-spacing:.08em}
+.intro-cta span:last-child{font-size:16px;margin-top:3px}
+/* ---- nit1: phone portrait title — the intro art (Ipo + Monkey Jockey) gets the whole top half,
+   uncropped heads, its natural 16:9 aspect (cover-fit, never stretched). The logo + buttons sit
+   below it over a dark fade instead of on top of a giant close-up of the faces. ---- */
+@media (max-aspect-ratio:3/4){
+  .intro{align-items:flex-end}
+  .intro video{inset:0 0 auto 0;height:56vh;object-position:44.5% 50%;
+    animation:kbp 20s ease-in-out infinite alternate;transform-origin:46% 38%}
+  .intro-scrim{background:linear-gradient(180deg,#0b100d00 0,#0b100d00 36vh,#0b100dcc 50vh,#0b100d 57vh,#0b100d 100%)}
+  .intro-body{margin-bottom:22vh;padding:0 24px}
+  .intro-logo span{font-size:clamp(28px,9.5vw,62px)}
+  .intro-logo em{font-size:clamp(34px,12vw,80px)}
+  .intro-tag{margin-top:8px}
+  .intro-cta{margin-top:16px}
+  .intro-parade{height:22%}
+  .intro-sub{margin-top:10px}
+  .intro-music{margin-top:8px}
+  .intro-hs{margin-top:10px}
+}
+@keyframes kbp{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media (max-aspect-ratio:3/4) and (max-height:720px){   /* short phones (iPhone SE): keep the logo off the riders */
+  .intro-body{margin-bottom:19vh}
+  .intro-parade{height:19%}
+  .intro-logo span{font-size:clamp(24px,8vw,62px)}
+  .intro-logo em{font-size:clamp(30px,10vw,80px)}
+  .intro-cta{margin-top:12px;padding:9px 40px}
+  .intro-sub{display:none}
+}
+
+/* ---- vid (Oct 18 2026): title clip sequence — two stacked <video>s, the incoming one on top fades in
+   over 0.3 s (js/titlevid.js). Same box as before: top 56vh on phones, cover-fit, never stretched. ---- */
+.intro video.iv{opacity:0;z-index:0;transition:opacity .3s linear;background:#0b100d}
+.intro video.iv.on{opacity:1}
+.intro video.iv.top{z-index:1}
+.intro video.iv.snap{transition:none}
+.intro-scrim,.intro-parade,.intro-body{z-index:2}
+@media (max-aspect-ratio:3/4){
+  .intro video.iv{object-position:50% 50%}
+}
+
+/* ---- title (Oct 18 2026): three lines, Jessie's copy.
+   MONKEY JOCKEY on one line (big, same gold/white logo style) · "digital rescue dog racing" (medium, lowercase
+   as written) · credit line (small). The credit only ever breaks between its two phrases. No uppercase
+   spaced-out eyebrow text on the title: tagline/sub lines are sentence case with normal spacing.
+   ALOHA in the enter button stays uppercase as written (.intro-cta text-transform:none). ---- */
+.intro-logo{margin:0;white-space:nowrap;line-height:1;font-size:inherit}
+.intro-logo span,.intro-logo em{display:inline;font-size:clamp(30px,9.4vw,72px)}
+.intro-logo em{margin-left:.3em}
+.intro-tag{margin-top:10px;font-size:clamp(16px,4.6vw,22px);font-weight:700;letter-spacing:.01em;text-transform:none;color:#e9f1ea;text-shadow:0 2px 10px #000c}
+.intro-credit{margin-top:6px;font-size:13px;line-height:1.35;color:#a9c2b3;letter-spacing:.01em}
+.intro-credit span{display:inline-block;white-space:nowrap}
+.intro-sub{text-transform:none;letter-spacing:.02em;font-size:12px}
+.intro-cta{text-transform:none}
+@media (max-aspect-ratio:3/4){
+  .intro-logo span,.intro-logo em{font-size:clamp(28px,9.4vw,62px)}
+  .intro-tag{margin-top:8px}
+}
+@media (max-aspect-ratio:3/4) and (max-height:720px){
+  .intro-logo span,.intro-logo em{font-size:clamp(24px,8.6vw,62px)}
+  .intro-tag{margin-top:5px;font-size:15px}
+  .intro-credit{margin-top:3px;font-size:12px}
+}
+
+/* ---- tl2 (Oct 18 2026): the parade strip is taller and starts right under the buttons / sprint line
+   (no dead black gap); its jungle backdrop fades in from the dark title at the top edge (js/title.js). ---- */
+@media (max-aspect-ratio:3/4){
+  .intro-parade{height:calc(22vh + 46px)}
+}
+@media (max-aspect-ratio:3/4) and (max-height:720px){
+  .intro-parade{height:calc(19vh + 30px)}
+}
+
+/* ---- logo (Oct 18 2026): the title headline is Jessie's painted logo (assets/logo/mj-logo.webp:
+   lava-rock plaque, MONKEY JOCKEY lettering, monstera + anthurium, K medallion on a rope), cut out on
+   transparency. It is big (≈88% of a phone's width) and may overlap the bottom of the video.
+   Tagline = Gochi Hand (self-hosted, SIL OFL) in Kudoken pale blue/white with a navy shadow
+   (navy #082c4a sampled from Monkey Jockey's silks). HIGH SCORES + TAP FOR MUSIC share one row
+   so the stack stays compact above the jungle strip. ---- */
+@font-face{font-family:'Gochi Hand';src:url(../assets/fonts/GochiHand-400.woff2) format('woff2');font-weight:400;font-display:swap}
+.intro-logo{margin:0 auto;white-space:normal;line-height:0;font-size:0;transform:none}
+.intro-logo img{display:block;margin:0 auto;width:min(88vw,520px);height:auto;aspect-ratio:800/532;
+  filter:drop-shadow(0 6px 14px #000b)}
+.intro-tag{font-family:'Gochi Hand',system-ui,sans-serif;font-weight:400;font-size:clamp(22px,6.4vw,28px);letter-spacing:.005em;
+  color:#e6f1fc;margin-top:2px;text-shadow:0 2px 0 #082c4a,0 3px 10px #000c}
+.intro-credit{font-size:12.5px;margin-top:4px}
+.intro-hs,.intro-music{display:inline-block;vertical-align:middle;margin:12px 4px 0}
+.intro.music-on .intro-music{display:none}
+@media (max-aspect-ratio:3/4){
+  .intro-tag{margin-top:2px}
+  .intro-cta{margin-top:14px}
+  .intro-hs,.intro-music{margin-top:10px}
+}
+@media (max-aspect-ratio:3/4) and (max-height:720px){
+  .intro-logo img{width:min(76vw,520px)}
+  .intro-tag{font-size:20px}
+}
+
+/* ---- share fix (Oct 18): podium share row + sheet fallbacks (js/replay.js) ---- */
+.results .res-actions .res-share{flex:1 0 100%;display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:10px;border-radius:14px;
+  background:#ffffff12;border:1.5px solid #2AA8FF55;box-sizing:border-box;max-width:460px;margin-left:auto;margin-right:auto}
+.res-share .rs-h{font:800 15px system-ui;color:#f4d891}
+.results .res-actions .res-share .rs-native{width:100%;min-height:46px;background:#2AA8FF;color:#071a2e;font-size:15px;padding:10px}
+.res-share .rs-row,.sh-row.sh-row4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.sh-row.sh-row4{margin-top:8px}
+.res-share .sh-btn{min-height:42px;font-size:13px}
+.results .res-actions .res-share .rs-copy{width:100%;min-height:40px;font-size:13px}
+.sh-sms{background:#5b6b7a}
+.sh-sub{margin-top:8px}
+.sh-img{object-fit:contain}
+.mj-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-20px);z-index:200;
+  background:#102A5C;color:#fff;border:1.5px solid #2AA8FF;border-radius:999px;padding:10px 16px;font:800 13px system-ui;
+  max-width:90vw;overflow-wrap:anywhere;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.mj-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- pick v2 (Oct 23 2026): swipe cards, steps, team summary, prize strip ---- */
+body:not(.opts-open) .ctl-weather,body:not(.opts-open) .ctl-seed{display:none}
+body:not(.racing):not(.opts-open) .controls{padding:0}
+.pk{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.pk-steps{display:flex;gap:6px;justify-content:center}
+.pk-steps button{flex:1;max-width:120px;background:#ffffff14;color:#e9e3d4;border:2px solid #ffffff22;border-radius:999px;padding:7px 4px;font:800 13px system-ui;cursor:pointer}
+.pk-steps button.on{background:var(--green);border-color:var(--green);color:#10200a}
+.pk-h{margin:2px 0 0;text-align:center;font-family:'Gochi Hand',system-ui,sans-serif;font-weight:400;font-size:30px;color:#cfe9ff;text-shadow:0 2px 0 #10213d;text-transform:none;letter-spacing:0}
+.pk-car{position:relative}
+.pk-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:18px}
+.pk-track::-webkit-scrollbar{display:none}
+.pk-card{flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box;padding:12px 16px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:linear-gradient(170deg,#24372b,#16211b);border:2px solid #3d5a40;border-radius:18px}
+.pk-card.selected{border-color:var(--green)}
+.pk-art{height:min(36vh,280px);width:100%;display:flex;align-items:flex-end;justify-content:center}
+.pk-art img{max-height:100%;max-width:86%;object-fit:contain;border-radius:16px;user-select:none}
+.pk-card.rider .pk-art img{border-radius:0;filter:drop-shadow(0 6px 10px #0008)}
+.pk-name{font:900 28px system-ui;color:#fff;margin-top:4px}
+.pk-line{font-size:14px;color:#c9d6c4}
+.pk-bars{width:100%;max-width:300px;display:grid;gap:6px;margin-top:8px}
+.pk-bar{display:grid;grid-template-columns:70px 1fr 22px;align-items:center;gap:8px;font:700 13px system-ui;color:#e9e3d4}
+.pk-bar i{height:9px;border-radius:9px;background:#ffffff1c;position:relative;overflow:hidden}
+.pk-bar i::after{content:"";position:absolute;inset:0;width:calc(var(--v)*100%);background:#2AA8FF;border-radius:9px}
+.pk-bar b{text-align:right}
+.pk-arr{position:absolute;top:38%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font:400 32px/40px system-ui;cursor:pointer}
+.pk-arr.prev{left:6px}.pk-arr.next{right:6px}
+.pk-dots{display:flex;justify-content:center;gap:7px}
+.pk-dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:#ffffff40;cursor:pointer}
+.pk-dots button.on{background:var(--green);transform:scale(1.25)}
+.pk-next{align-self:center;padding:13px 34px;font-size:17px;border-radius:14px}
+.pk-team{display:block}
+.pk-duo{position:relative;height:min(34vh,270px);display:flex;justify-content:center;align-items:flex-end}
+.pk-duo-dog{height:78%;border-radius:18px;border:3px solid var(--green)}
+.pk-duo-rider{height:100%;margin-left:-14%;filter:drop-shadow(0 6px 10px #0009)}
+.pk .yourteam{text-align:center;font:900 20px system-ui;color:#fff}
+.pk-race{align-self:center;display:block;padding:12px 54px;border-radius:16px;line-height:1.1;animation:pulse 1.8s ease-in-out infinite}
+.pk-race span{display:block}
+.pk-race span:first-child{font-size:24px;letter-spacing:.08em}
+.pk-race span:last-child{font-size:14px;font-weight:700;margin-top:3px;text-transform:none}
+.pk-edit{display:flex;justify-content:center;gap:10px}
+.pk-edit button,.pk-more{background:none;border:0;color:#cfe9ff;text-decoration:underline;font:600 14px system-ui;cursor:pointer;padding:6px}
+.pk-more{align-self:center;color:#9fb0a4;font-size:13px}
+.pk-prize{background:#0d1f3a;border:2px solid #2AA8FF66;border-radius:14px;padding:8px 10px;text-align:center}
+.pk-prize-h{font-family:'Gochi Hand',system-ui,sans-serif;font-size:21px;color:#cfe9ff}
+.pk-prize-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.pk-prize-row span{display:flex;flex-direction:column;font-size:11.5px;color:#c7d6e6;line-height:1.2}
+.pk-prize-row b{font:900 22px system-ui;color:#ffd34d}
+.pk-prize-note{font-size:11.5px;color:#8ea3b8;margin-top:4px}
+@media(max-width:650px){.pk-h{font-size:26px}.pk-name{font-size:24px}}
+.pk-dots button{min-height:0;flex:0 0 10px}
+.pk-next,.pk-race{width:fit-content;margin-left:auto;margin-right:auto}
+.pk .showcase.pk-team{display:block;padding:10px}
+.pk-next,.pk-race{display:block}
+
+/* ---- pick v3 (Oct 24 2026): every pick step fits one screen, no page scroll ---- */
+header .logo{margin:0;line-height:0}
+header .logo img{height:clamp(44px,7vh,80px);width:auto;display:inline-block}
+body:not(.racing){overflow:hidden}
+body:not(.racing) .app{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body:not(.racing) header{padding:max(4px,env(safe-area-inset-top)) 10px 2px;flex:0 0 auto}
+body:not(.racing) header .logo img{height:clamp(44px,8.5dvh,96px)}
+body:not(.racing) header .tag,
+body:not(.racing) .hud,body:not(.racing) .stage,body:not(.racing) .results,body:not(.racing) .rankings,
+body:not(.racing) .track-select,body:not(.racing) .logbox,body:not(.racing) .note,body:not(.racing) .replaybar{display:none!important}
+body:not(.racing) .ctl-race,body:not(.racing) .ctl-cam{display:none}
+body:not(.racing) main{flex:1 1 auto;min-height:0;padding:0 8px max(8px,env(safe-area-inset-bottom));width:100%;box-sizing:border-box}
+body:not(.racing) .team-select{flex:1 1 auto;min-height:0;margin:0;padding:8px;display:flex;flex-direction:column}
+body:not(.racing) .pk{flex:1 1 auto;min-height:0;width:100%;gap:clamp(4px,1dvh,10px)}
+body:not(.racing) .pk-step:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1dvh,10px)}
+body:not(.racing) .pk-h{font-size:clamp(20px,3.6dvh,30px);margin:0;line-height:1}
+body:not(.racing) .pk-car{flex:1 1 auto;min-height:0;display:flex}
+body:not(.racing) .pk-track{flex:1;min-height:0}
+body:not(.racing) .pk-card{min-height:0;padding:clamp(6px,1.2dvh,12px) 14px;gap:2px}
+body:not(.racing) .pk-art{flex:1 1 auto;min-height:40px;height:auto;max-height:300px}
+body:not(.racing) .pk-art img{max-height:100%;height:100%;width:auto}
+body:not(.racing) .pk-name{font-size:clamp(18px,3.2dvh,28px);margin-top:2px;line-height:1.1}
+body:not(.racing) .pk-line{font-size:clamp(12px,1.8dvh,14px)}
+body:not(.racing) .pk-bars{gap:clamp(2px,.6dvh,6px);margin-top:clamp(2px,.8dvh,8px)}
+body:not(.racing) .pk-bar{font-size:12px}
+body:not(.racing) .pk-arr{top:40%}
+body:not(.racing) .pk-next{padding:clamp(8px,1.4dvh,13px) 30px;font-size:16px}
+body:not(.racing) .pk-team{flex:1 1 auto;min-height:0;display:flex;padding:6px}
+body:not(.racing) .pk .showcase.pk-team{display:flex;padding:6px}
+body:not(.racing) .pk-duo{flex:1;height:auto;min-height:0;max-height:300px;width:100%}
+body:not(.racing) .pk-duo img{max-height:100%;min-height:0}
+body:not(.racing) .pk .yourteam{font-size:clamp(15px,2.4dvh,20px);flex:0 0 auto}
+body:not(.racing) .pk-race{padding:clamp(7px,1.2dvh,12px) 44px}
+body:not(.racing) .pk-race span:first-child{font-size:clamp(19px,3dvh,24px)}
+body:not(.racing) .pk-edit button{padding:2px 6px}
+body:not(.racing) .pk-prize{flex:0 0 auto;padding:clamp(3px,.8dvh,8px) 8px}
+body:not(.racing) .pk-prize-h{font-size:clamp(16px,2.6dvh,21px);line-height:1}
+body:not(.racing) .pk-prize-row b{font-size:clamp(16px,2.8dvh,22px)}
+body:not(.racing) .pk-prize-row{margin-top:2px}
+body:not(.racing) .pk-prize-note{margin-top:2px}
+body:not(.racing) .pk-more{padding:2px 6px;flex:0 0 auto}
+/* More options: an overlay, never pushes the page */
+body:not(.racing).opts-open .controls{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
+  width:min(92vw,420px);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:#0d1f3af2;border:2px solid #2AA8FF88;border-radius:14px;box-shadow:0 10px 30px #000a}
+body:not(.racing).opts-open .controls .ctl{flex:1 1 140px}
+body:not(.racing).opts-open .pk-more{position:relative;z-index:61}
+@media(max-height:700px){body:not(.racing) .pk-line{display:none}}
+body:not(.racing) .pk-duo{flex:1 1 0;position:relative;display:block}
+body:not(.racing) .pk-duo-dog{position:absolute;bottom:0;right:46%;height:78%;max-width:52%;object-fit:cover;margin:0}
+body:not(.racing) .pk-duo-rider{position:absolute;bottom:0;left:38%;height:100%;max-width:60%;object-fit:contain;object-position:left bottom;margin:0}
+body:not(.racing) .pk .showcase.pk-team{align-items:stretch}
+
+/* ---- pick v4 (Oct 24 2026): Monkey Jockey brand look, lava trail + sticker cards ---- */
+@font-face{font-family:'Luckiest Guy';src:url(../assets/fonts/LuckiestGuy-400.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{--mj-lava:#ff7a1a;--mj-lava2:#ffb02e;--mj-pink:#ff4f8b;--mj-blue:#1f6fe0;--mj-blue-d:#0b3a8c;--mj-cream:#fff4dc;--mj-jungle:#3fae49;--mj-ink:#14254d}
+body:not(.racing) .app{background:
+  linear-gradient(180deg,#ffd27a55 0%,#ffffff00 30%,#ff7a1a22 100%),
+  url(../assets/bg/front-portrait.webp) center bottom/cover no-repeat,#f7c86a}
+@media(min-aspect-ratio:1/1){body:not(.racing) .app{background:
+  linear-gradient(180deg,#ffd27a55 0%,#ffffff00 30%,#ff7a1a22 100%),
+  url(../assets/bg/front-wide.webp) center 70%/cover no-repeat,#f7c86a}}
+body:not(.racing) header .logo img{filter:drop-shadow(0 4px 6px #0006)}
+body:not(.racing) .team-select{background:none;border:0;padding:4px 6px}
+body:not(.racing) .reel{display:none}
+body:not(.racing) .pk{max-width:480px}
+/* step pills */
+body:not(.racing) .pk-steps button{background:var(--mj-cream);color:var(--mj-ink);border:3px solid var(--mj-ink);
+  font:400 15px/1 'Luckiest Guy',system-ui;padding:8px 4px 5px;box-shadow:0 3px 0 var(--mj-ink)}
+body:not(.racing) .pk-steps button.on{background:linear-gradient(180deg,var(--mj-lava2),var(--mj-lava));color:#fff;border-color:var(--mj-ink);
+  text-shadow:0 2px 0 #a3400a}
+/* headline */
+body:not(.racing) .pk-h{font-family:'Luckiest Guy',system-ui;color:#fff;font-size:clamp(22px,3.8dvh,34px);
+  -webkit-text-stroke:2px var(--mj-blue-d);paint-order:stroke fill;text-shadow:0 3px 0 var(--mj-blue-d),0 6px 10px #0005;padding-top:2px}
+/* sticker cards */
+body:not(.racing) .pk-track{border-radius:22px;padding:4px 0 8px}
+body:not(.racing) .pk-card{background:
+  radial-gradient(120% 70% at 50% 0%,#ffffff 0%,var(--mj-cream) 55%,#ffe2b0 100%);
+  border:4px solid var(--mj-ink);border-radius:22px;box-shadow:0 6px 0 var(--mj-ink);margin:0 2px;flex-basis:calc(100% - 4px)}
+body:not(.racing) .pk-card.selected{border-color:var(--mj-ink);box-shadow:0 6px 0 var(--mj-ink),inset 0 0 0 3px var(--mj-lava2)}
+body:not(.racing) .pk-art img{border-radius:16px;border:3px solid #fff;box-shadow:0 4px 0 #0002,0 0 0 3px var(--mj-blue)}
+body:not(.racing) .pk-card.rider .pk-art img{border:0;box-shadow:none;filter:drop-shadow(0 5px 6px #0004)}
+body:not(.racing) .pk-card.rider .pk-art{background:radial-gradient(closest-side,#ffd27a 0%,#ffd27a00 100%)}
+body:not(.racing) .pk-name{font-family:'Luckiest Guy',system-ui;font-weight:400;color:var(--mj-blue);letter-spacing:.02em;
+  -webkit-text-stroke:1px var(--mj-ink);text-shadow:0 2px 0 #fff}
+body:not(.racing) .pk-line{color:#6a3d1a;font-weight:700}
+body:not(.racing) .pk-bar{color:var(--mj-ink);font-weight:800;font-size:13px}
+body:not(.racing) .pk-bar i{height:12px;background:#14254d22;border:2px solid var(--mj-ink);border-radius:12px;box-sizing:border-box}
+body:not(.racing) .pk-bar i::after{background:linear-gradient(90deg,var(--mj-lava2),var(--mj-lava) 60%,var(--mj-pink));border-radius:0}
+body:not(.racing) .pk-arr{background:var(--mj-blue);border:3px solid #fff;box-shadow:0 3px 0 var(--mj-ink);font:400 30px/36px system-ui;width:42px;height:42px}
+body:not(.racing) .pk-dots button{background:#fff9;border:2px solid var(--mj-ink);width:12px;height:12px;flex-basis:12px}
+body:not(.racing) .pk-dots button.on{background:var(--mj-lava)}
+/* juicy buttons */
+body:not(.racing) .pk-next,body:not(.racing) .pk-race{font-family:'Luckiest Guy',system-ui;font-weight:400;color:#fff;letter-spacing:.03em;
+  background:linear-gradient(180deg,#ffb44a 0%,var(--mj-lava) 45%,var(--mj-pink) 100%);border:4px solid var(--mj-ink);border-radius:20px;
+  box-shadow:0 6px 0 var(--mj-ink),inset 0 3px 0 #fff8;text-shadow:0 2px 0 #9b2f12}
+body:not(.racing) .pk-next{font-size:20px;padding:clamp(8px,1.3dvh,12px) 30px clamp(5px,1dvh,9px)}
+body:not(.racing) .pk-next:active,body:not(.racing) .pk-race:active{transform:translateY(4px);box-shadow:0 2px 0 var(--mj-ink)}
+body:not(.racing) .pk-race{animation:mjbob 1.6s ease-in-out infinite;padding:clamp(8px,1.3dvh,12px) 46px clamp(6px,1dvh,10px)}
+body:not(.racing) .pk-race span:first-child{font-size:clamp(26px,4.2dvh,38px);letter-spacing:.06em;line-height:1}
+body:not(.racing) .pk-race span:last-child{font-family:system-ui;font-weight:900;font-size:14px;text-shadow:0 1px 0 #9b2f12}
+@keyframes mjbob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.03)}}
+@media(prefers-reduced-motion:reduce){body:not(.racing) .pk-race{animation:none}}
+/* team */
+body:not(.racing) .pk .showcase.pk-team{background:radial-gradient(90% 80% at 50% 90%,#ffd27a,var(--mj-cream) 60%,#fff);border:4px solid var(--mj-ink);border-radius:22px;box-shadow:0 6px 0 var(--mj-ink)}
+body:not(.racing) .pk-duo-dog{border:4px solid #fff;box-shadow:0 0 0 3px var(--mj-blue)}
+body:not(.racing) .pk .yourteam{color:#fff;font-family:'Luckiest Guy',system-ui;font-weight:400;-webkit-text-stroke:1.5px var(--mj-ink);paint-order:stroke fill;text-shadow:0 2px 0 var(--mj-ink);letter-spacing:.02em}
+body:not(.racing) .pk-edit button{color:#fff;font-weight:800;text-shadow:0 1px 2px #000c;text-decoration-thickness:2px}
+/* Kudoken coin prize strip */
+body:not(.racing) .pk-prize{background:linear-gradient(180deg,#2f86ff,var(--mj-blue) 55%,var(--mj-blue-d));border:4px solid var(--mj-ink);border-radius:20px;box-shadow:0 5px 0 var(--mj-ink)}
+body:not(.racing) .pk-prize-h{font-family:'Luckiest Guy',system-ui;color:#fff;text-shadow:0 2px 0 var(--mj-ink);letter-spacing:.03em}
+body:not(.racing) .pk-prize-row span{color:#e6f1ff;font-weight:700;align-items:center}
+body:not(.racing) .pk-prize-row b{font-family:'Luckiest Guy',system-ui;font-weight:400;color:var(--mj-ink);font-size:clamp(14px,2.3dvh,19px);line-height:1;
+  width:clamp(34px,5.4dvh,46px);height:clamp(34px,5.4dvh,46px);border-radius:50%;display:grid;place-items:center;padding-top:3px;box-sizing:border-box;margin-bottom:3px;
+  background:radial-gradient(circle at 35% 30%,#fff6c4,#ffd34d 45%,#f0a020 100%);border:3px solid #fff;box-shadow:0 0 0 2px var(--mj-ink),0 3px 0 2px var(--mj-ink)}
+body:not(.racing) .pk-prize-note{color:#fff;font-weight:700;opacity:.9}
+body:not(.racing) .pk-more{color:#fff;font-weight:800;text-shadow:0 1px 3px #000}
+body:not(.racing).opts-open .controls{background:var(--mj-cream);border:4px solid var(--mj-ink);box-shadow:0 6px 0 var(--mj-ink)}
+body:not(.racing).opts-open .controls label{color:var(--mj-ink);font-weight:800}
+body:not(.racing) .pk-arr{display:grid;place-items:center;padding:0 0 4px;line-height:1;font-size:32px;font-weight:700}
+body:not(.racing) .pk-h{margin-top:clamp(0px,.6dvh,6px)}
+body:not(.racing) .mute{background:var(--mj-cream);color:var(--mj-ink);border:3px solid var(--mj-ink);box-shadow:0 3px 0 var(--mj-ink)}
+
+/* ---- Kudoken coin (Oct 24 2026): matched to kudoken.space, electric blue #3b82f6 to sky #7dd3fc, amber #fcae4c, glass coins ---- */
+:root{--kd-blue1:#3b82f6;--kd-blue2:#7dd3fc;--kd-amber:#fcae4c;--kd-ink:#07070d}
+.kd-coin,body:not(.racing) .pk-prize-row b{
+  background:radial-gradient(circle at 34% 28%,#ffffffee 0 7%,#e0f4ff00 22%),
+    radial-gradient(circle at 50% 55%,var(--kd-blue2) 0%,var(--kd-blue1) 62%,#1d4fc4 100%);
+  border:3px solid #dff3ff;box-shadow:0 0 0 2px var(--mj-ink),0 3px 0 2px var(--mj-ink),inset 0 -4px 6px #0b2f8a66,inset 0 0 0 3px #ffffff33;
+  color:#fff;text-shadow:0 2px 0 #0b2f8a}
+.kd-coin{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;box-sizing:border-box;border-width:2px;
+  font:400 .8em/1 'Luckiest Guy',system-ui;padding-top:.15em;vertical-align:middle;flex:0 0 auto;
+  box-shadow:0 0 0 1.5px var(--mj-ink),0 2px 0 1.5px var(--mj-ink),inset 0 -3px 4px #0b2f8a66}
+body:not(.racing) .pk-prize{background:linear-gradient(115deg,var(--kd-blue1),#2563eb 50%,#1d4fc4);}
+body:not(.racing) .pk-prize-h{color:#fff}
+
+/* ---- podium v4 (Oct 24 2026): one-screen award podium in the pick v4 brand ---- */
+body.podium-open{overflow:hidden}
+body.podium-open .app{height:100vh;height:100dvh;overflow:hidden}
+body.podium-open header,body.podium-open .controls,body.podium-open main>*:not(.results){display:none!important}
+body.podium-open main{padding:0;max-width:none}
+body.podium-open .results{position:fixed;inset:0;z-index:40;margin:0;border:0;border-radius:0;color:var(--mj-ink);
+  display:flex!important;flex-direction:column;align-items:center;gap:clamp(4px,1dvh,10px);
+  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(180deg,#ffd27a66 0%,#ffffff00 35%,#ff7a1a33 100%),url(../assets/bg/front-portrait.webp) center bottom/cover no-repeat,#f7c86a}
+@media(min-aspect-ratio:1/1){body.podium-open .results{background:linear-gradient(180deg,#ffd27a66 0%,#ffffff00 35%,#ff7a1a33 100%),url(../assets/bg/front-wide.webp) center 70%/cover no-repeat,#f7c86a}}
+body.podium-open .results>*{width:100%;max-width:480px;box-sizing:border-box;flex:0 0 auto}
+body.podium-open .results>.confetti{max-width:none;position:absolute}
+body.podium-open .vic-head{order:1}
+body.podium-open .podium{order:2}
+body.podium-open .pod-note{order:3}
+body.podium-open .hs-entry{order:4}
+body.podium-open .res-actions{order:5}
+body.podium-open .off-h{order:6}
+body.podium-open .results ol{order:7}
+/* headline */
+body.podium-open .vic-replay{background:var(--mj-cream);color:var(--mj-ink);border:2px solid var(--mj-ink);font:800 12px system-ui;letter-spacing:0;margin-bottom:2px}
+body.podium-open .results .vic-head h2{font:400 clamp(22px,4dvh,36px)/1.05 'Luckiest Guy',system-ui;color:#fff;margin:2px 0;
+  -webkit-text-stroke:2px var(--mj-blue-d);paint-order:stroke fill;text-shadow:0 3px 0 var(--mj-blue-d),0 6px 10px #0005}
+body.podium-open .photo{background:var(--mj-pink);color:#fff;border:2px solid var(--mj-ink);font:800 12px system-ui;letter-spacing:0;margin:2px 0}
+body.podium-open .vic-you{display:inline-flex;align-items:center;gap:8px;margin-top:2px;padding:4px 6px 4px 14px;border-radius:999px;
+  background:var(--mj-cream);border:3px solid var(--mj-ink);box-shadow:0 3px 0 var(--mj-ink);font:400 clamp(15px,2.3dvh,19px)/1 'Luckiest Guy',system-ui;color:var(--mj-ink);padding-top:6px}
+body.podium-open .vic-you.won{background:linear-gradient(180deg,#ffe58a,var(--mj-lava2));color:var(--mj-ink);font-size:clamp(17px,2.6dvh,22px)}
+body.podium-open .vic-kdu{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(115deg,var(--kd-blue1),#1d4fc4);color:#fff;
+  border-radius:999px;padding:3px 10px 1px 4px;text-shadow:0 1px 0 var(--mj-ink)}
+/* podium */
+body.podium-open .podium{flex:1 1 auto;min-height:0;max-width:520px;margin:0;padding:clamp(8px,2dvh,22px) 6px 0;gap:6px;align-items:end;
+  background:radial-gradient(100% 80% at 50% 100%,#ffe2b0,var(--mj-cream) 60%,#fff);border:4px solid var(--mj-ink);border-radius:22px;
+  box-shadow:0 6px 0 var(--mj-ink);overflow:hidden;grid-template-rows:minmax(0,1fr)}
+body.podium-open .pod-lights{opacity:.35}
+body.podium-open .pod{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;height:100%;text-align:center}
+body.podium-open .pod-trophy{font-size:clamp(18px,3dvh,28px)}
+body.podium-open .pod-art{flex:1 1 auto;min-height:0;width:100%;max-width:none;aspect-ratio:auto;display:flex;align-items:flex-end;justify-content:center;max-height:150px}
+body.podium-open .p1 .pod-art{max-height:175px}
+body.podium-open .pod-dog{width:auto;height:auto;max-width:78%;max-height:100%;aspect-ratio:1;object-fit:cover;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 3px var(--mj-blue),0 3px 0 3px var(--mj-ink)}
+body.podium-open .pod-rider,body.podium-open .pod-rider.tall{right:-4%;bottom:-2%;height:82%;filter:drop-shadow(0 3px 4px #0006)}
+body.podium-open .pod-name{margin-top:8px;color:var(--mj-ink)}
+body.podium-open .pod-name strong{font:400 clamp(14px,2.2dvh,18px)/1.1 'Luckiest Guy',system-ui;color:var(--mj-blue);padding-top:2px}
+body.podium-open .pod-name span{color:#6a3d1a;font-weight:700;font-size:12px}
+body.podium-open .pod-name .pod-time{color:var(--mj-ink);font-size:11px}
+body.podium-open .pod.you .pod-name strong{color:var(--mj-pink)}
+body.podium-open .pod.you .pod-art::before{content:"Your team";position:absolute;top:-2px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;
+  background:var(--mj-pink);color:#fff;border:2px solid var(--mj-ink);border-radius:999px;padding:3px 8px 1px;font:400 11px/1.1 'Luckiest Guy',system-ui}
+body.podium-open .pod.you .pod-art{position:relative}
+body.podium-open .pod.you .pod-dog{box-shadow:0 0 0 3px var(--mj-pink),0 3px 0 3px var(--mj-ink)}
+body.podium-open .pod-kdu{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0 2px;font:400 clamp(15px,2.3dvh,19px)/1 'Luckiest Guy',system-ui;color:var(--mj-ink)}
+body.podium-open .pod-kdu b{font-weight:400;padding-top:3px}
+body.podium-open .pod-kdu small{font:400 11px 'Luckiest Guy',system-ui;color:var(--mj-blue);padding-top:3px}
+body.podium-open .pod-kdu .kd-coin{font-size:16px}
+body.podium-open .pod-stand{margin-top:2px}
+body.podium-open .pod-top{display:none}
+body.podium-open .pod-face{border:3px solid var(--mj-ink);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:inset 0 4px 0 #fff9,inset 0 -8px 12px #0002;padding-top:4px;color:var(--mj-ink)}
+body.podium-open .pod-face b{font:400 clamp(24px,4dvh,34px)/1 'Luckiest Guy',system-ui;padding-top:4px;text-shadow:0 2px 0 #fff8}
+body.podium-open .pod-face small{font:400 12px 'Luckiest Guy',system-ui;letter-spacing:0;text-transform:none}
+body.podium-open .p1 .pod-face{height:clamp(44px,9dvh,96px);background:linear-gradient(180deg,#fff1a8,#ffd34d 45%,var(--mj-lava2))}
+body.podium-open .p2 .pod-face{height:clamp(34px,6.5dvh,70px);background:linear-gradient(180deg,#ffffff,#d9e6f5 50%,#9fb6d1)}
+body.podium-open .p3 .pod-face{height:clamp(26px,4.6dvh,50px);background:linear-gradient(180deg,#ffd9b8,#f39a5a 55%,#c8642c)}
+body.podium-open .pod.you .pod-face{outline:none}
+/* prize note */
+body.podium-open .pod-note{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;padding:6px 10px;border-radius:16px;
+  background:linear-gradient(115deg,var(--kd-blue1),#2563eb 50%,#1d4fc4);border:3px solid var(--mj-ink);box-shadow:0 4px 0 var(--mj-ink);color:#fff;font:700 12.5px system-ui;text-align:center}
+body.podium-open .pod-note>span:first-child{display:inline-flex;align-items:center;gap:6px}
+body.podium-open .pod-note b{font:400 15px 'Luckiest Guy',system-ui;padding-top:3px}
+body.podium-open .pod-note>span:last-child{opacity:.9;font-weight:600}
+/* name entry, one row */
+body.podium-open .hs-entry{margin:0;padding:6px 10px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;text-align:left;
+  background:var(--mj-cream);border:3px solid var(--mj-ink);border-radius:16px;box-shadow:0 4px 0 var(--mj-ink);color:var(--mj-ink)}
+body.podium-open .hs-k{font:800 12px system-ui;letter-spacing:0;color:#6a3d1a;grid-column:1}
+body.podium-open .hs-time{font:400 24px/1 'Luckiest Guy',system-ui;color:var(--mj-ink);text-shadow:none;grid-column:1;padding-top:2px}
+body.podium-open .hs-duo,body.podium-open .hs-sub,body.podium-open .hs-link{display:none}
+body.podium-open .hs-pb{grid-column:1/-1;margin:0;color:#1f8a3a;font:800 12px system-ui;order:9}
+body.podium-open .hs-form{grid-column:2;grid-row:1/span 2;margin:0;gap:6px}
+body.podium-open .hs-form input{min-height:40px;background:#fff;color:var(--mj-ink);border:2px solid var(--mj-ink)}
+body.podium-open .hs-form button{min-height:40px;padding:0 14px;font:400 16px 'Luckiest Guy',system-ui;padding-top:3px;letter-spacing:0;
+  background:linear-gradient(180deg,#ffb44a,var(--mj-lava) 50%,var(--mj-pink));color:#fff;border:3px solid var(--mj-ink);border-radius:12px;box-shadow:0 3px 0 var(--mj-ink)}
+body.podium-open .hs-msg{grid-column:1/-1;min-height:0;margin:0;font-size:12px}
+body.podium-open .hs-msg:empty{display:none}
+/* actions */
+body.podium-open .results .res-actions{margin:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+body.podium-open .results .res-actions>button{min-height:44px;padding:8px 6px 5px;font:400 clamp(14px,2dvh,17px)/1.05 'Luckiest Guy',system-ui;letter-spacing:.02em;
+  color:#fff;border:3px solid var(--mj-ink);border-radius:16px;box-shadow:0 4px 0 var(--mj-ink),inset 0 3px 0 #fff8;text-shadow:0 2px 0 #9b2f12;
+  background:linear-gradient(180deg,#ffb44a 0%,var(--mj-lava) 45%,var(--mj-pink) 100%)}
+body.podium-open .results .res-actions>button.share{background:linear-gradient(180deg,var(--kd-blue2),var(--kd-blue1) 60%,#1d4fc4);text-shadow:0 2px 0 #0b2f8a}
+body.podium-open .results .res-actions>button.secondary{background:var(--mj-cream);color:var(--mj-ink);text-shadow:none}
+body.podium-open .results .res-actions>button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mj-ink)}
+body.podium-open .results .res-actions .res-share{grid-column:1/-1;margin:0;padding:0;background:none;border:0;display:grid;grid-template-columns:repeat(6,auto);gap:6px;align-items:center;justify-content:center}
+body.podium-open .res-share .rs-h{display:none}
+body.podium-open .res-share .rs-row{display:contents}
+body.podium-open .res-share .sh-btn,body.podium-open .results .res-actions .res-share .rs-copy,body.podium-open .results .res-actions .res-share .rs-native{
+  min-height:32px;width:auto;padding:4px 10px;font:800 12px system-ui;letter-spacing:0;border-radius:999px;color:var(--mj-ink);background:var(--mj-cream);border:2px solid var(--mj-ink);box-shadow:0 2px 0 var(--mj-ink)}
+body.podium-open .results .res-actions .res-share .rs-native{background:var(--kd-blue1);color:#fff}
+/* official finish: only where there is room */
+body.podium-open .off-h,body.podium-open .results ol{display:none}
+@media(min-height:780px){
+  body.podium-open .off-h{display:block;margin:0;font:400 15px 'Luckiest Guy',system-ui;letter-spacing:.02em;color:#fff;text-transform:none;text-align:center;
+    -webkit-text-stroke:1px var(--mj-ink);paint-order:stroke fill;text-shadow:0 2px 0 var(--mj-ink)}
+  body.podium-open .results ol{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;margin:0;padding:6px 8px;list-style:none;counter-reset:of;
+    background:var(--mj-cream);border:3px solid var(--mj-ink);border-radius:16px;box-shadow:0 4px 0 var(--mj-ink);font-size:11.5px;color:var(--mj-ink)}
+  body.podium-open .results li{counter-increment:of;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.podium-open .results li::before{content:counter(of);font:400 13px 'Luckiest Guy',system-ui;color:var(--mj-blue);margin-right:4px}
+  body.podium-open .results li img{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+  body.podium-open .results li .off-t{display:none}
+  body.podium-open .results li.you{color:var(--mj-pink);font-weight:800}
+}
+body.podium-open .mute{background:var(--mj-cream);color:var(--mj-ink);border:3px solid var(--mj-ink);box-shadow:0 3px 0 var(--mj-ink)}
+/* podium v4 fixes: art sized from the stand space, sound button gets its own strip on phones */
+body.podium-open .podium{display:grid}
+body.podium-open .pod{height:100%;min-height:0}
+body.podium-open .pod-art{position:relative;flex:1 1 0;min-height:30px;max-height:none}
+body.podium-open .pod-dog{position:absolute;bottom:0;left:6%;height:min(100%,120px);width:auto;max-width:72%;aspect-ratio:1}
+body.podium-open .p1 .pod-dog{height:min(100%,140px)}
+body.podium-open .pod-rider,body.podium-open .pod-rider.tall{position:absolute;right:0;bottom:0;height:min(92%,130px);max-width:62%;width:auto;object-fit:contain;object-position:right bottom}
+body.podium-open .p1 .pod-rider{height:min(96%,150px)}
+body.podium-open .pod-name strong{font-size:clamp(13px,2dvh,17px)}
+body.podium-open .pod-name span{font-size:11px}
+body.podium-open .res-share .sh-btn,body.podium-open .results .res-actions .res-share .rs-copy{white-space:nowrap;padding:4px 8px}
+@media(max-width:650px){body.podium-open .results{padding-top:calc(46px + env(safe-area-inset-top))}
+  body.podium-open .mute{top:max(8px,env(safe-area-inset-top));bottom:auto}}
+body.podium-open .pod-face{flex-direction:row;align-items:baseline;justify-content:center;gap:1px;padding-top:6px}
+body.podium-open .pod-face small{font-size:14px}
+body.podium-open .pod-face b,body.podium-open .pod-face small{display:inline-block}
+body.podium-open .p1 .pod-face{height:clamp(36px,7.5dvh,96px)}
+body.podium-open .p2 .pod-face{height:clamp(30px,5.2dvh,70px)}
+body.podium-open .p3 .pod-face{height:clamp(26px,3.8dvh,50px)}
+body.podium-open .pod-trophy{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:4;margin:0}
+body.podium-open .p1{position:relative;padding-top:clamp(18px,3dvh,30px)}
+body.podium-open .pod-face{align-items:center;padding-top:3px}body.podium-open .pod-face b{font-size:clamp(20px,3.4dvh,32px)}body.podium-open .p3 .pod-face{height:clamp(30px,4.2dvh,50px)}
+body.podium-open .p1 .pod-face{height:clamp(52px,8dvh,96px)}body.podium-open .p2 .pod-face{height:clamp(44px,6dvh,72px)}body.podium-open .p3 .pod-face{height:clamp(38px,4.8dvh,54px)}body.podium-open .pod-face b{line-height:1.15}
+@media(max-height:700px){
+  body.podium-open .results .vic-head h2{font-size:clamp(18px,3.4dvh,24px)}
+  body.podium-open .vic-head{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px}
+  body.podium-open .vic-head h2{flex:1 0 100%}
+  body.podium-open .photo{margin:0;font-size:11px;padding:3px 8px}
+  body.podium-open .vic-you{margin:0;font-size:14px}
+  body.podium-open .pod-name span:not(.pod-time){display:none}
+}
+body.podium-open .pod.you .pod-art::before{top:auto;bottom:-6px;font-size:10px;padding:2px 6px 0}
+/* ---- podium v5 polish: names fit, riders beside dogs, clean headline ---- */
+body.podium-open .vic-head h2 .vh-team{display:block;white-space:nowrap;overflow:hidden}
+body.podium-open .vic-head h2 .vh-win{display:block}
+body.podium-open .pod-name{width:100%}
+body.podium-open .pod-name strong,body.podium-open .pod-name span{text-overflow:clip;overflow:hidden;white-space:nowrap}
+body.podium-open .pod-art{display:flex;flex-direction:row;align-items:flex-end;justify-content:center;gap:3px}
+body.podium-open .pod-dog,body.podium-open .p1 .pod-dog{position:static;height:auto;width:auto;max-width:62%;max-height:min(100%,120px);aspect-ratio:1;flex:0 1 auto;min-width:0}
+body.podium-open .p1 .pod-dog{max-height:min(100%,140px)}
+body.podium-open .pod-rider,body.podium-open .pod-rider.tall,body.podium-open .p1 .pod-rider{position:static;height:auto;width:auto;max-width:34%;max-height:min(80%,100px);flex:0 1 auto;min-width:0;object-fit:contain}
+body.podium-open .off-h{font-size:19px!important;letter-spacing:0!important;-webkit-text-stroke:1.5px var(--mj-ink)!important}
+body.podium-open .vic-head h2 .vh-team,body.podium-open .vic-head h2 .vh-win{display:inline-block;white-space:nowrap;max-width:100%;vertical-align:top}
+body.podium-open .vic-head h2{width:100%}
+@media(max-height:700px){body.podium-open .results .vic-head h2{font-size:clamp(20px,4dvh,28px)}
+  body.podium-open .pod-name span:not(.pod-time){display:block}}
+body.podium-open .results li{text-overflow:clip}
+/* ---- final wordmark (Oct 24 2026): one-line blue + white, lava-orange volcano ---- */
+header .logo img,body:not(.racing) header .logo img{height:auto;width:min(86vw,420px);max-height:clamp(30px,6.5dvh,64px);object-fit:contain;filter:none}
+body:not(.racing) header{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:4px}
+/* podium: the wordmark sits in the top strip, left of the sound button */
+body.podium-open header{display:block!important;position:fixed;z-index:45;top:0;left:0;right:0;padding:max(6px,env(safe-area-inset-top)) 10px 0;text-align:center;pointer-events:none}
+body.podium-open header .tag{display:none}
+body.podium-open header .logo img{max-height:34px;width:min(56vw,300px)}
+@media(max-width:650px){body.podium-open header{text-align:left}}
+@media(min-width:651px){body.podium-open .results{padding-top:52px}}
+/* title2: parade canvas fades in only once its real art is loaded (js/title.js titleArtReady) */
+.intro-parade{opacity:0;transition:opacity .6s ease}
+.intro-parade.ready{opacity:1}
+/* title2: code-made wordmark as the hero logo, one line, fits any phone */
+.intro-logo{margin:0;line-height:0}
+.intro-logo img{display:block;width:min(92vw,720px);height:auto;max-height:24vh;margin:0 auto;object-fit:contain;filter:drop-shadow(0 6px 18px #0009)}
+/* ---- race v2 (Oct 24 2026): race view in the pick/podium v4 brand, one screen, no scroll ---- */
+body.racing{overflow:hidden;background:#f7c86a}
+body.racing .app{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;color:var(--mj-ink);
+  background:linear-gradient(180deg,#ffd27a77 0%,#fff4dc33 40%,#ff7a1a33 100%),url(../assets/bg/front-portrait.webp) center bottom/cover no-repeat,#f7c86a}
+@media(min-aspect-ratio:1/1){body.racing .app{background:linear-gradient(180deg,#ffd27a77 0%,#fff4dc33 40%,#ff7a1a33 100%),url(../assets/bg/front-wide.webp) center 70%/cover no-repeat,#f7c86a}}
+body.racing:not(.podium-open) header{flex:0 0 auto;padding:max(6px,env(safe-area-inset-top)) 10px 0;text-align:center}
+body.racing:not(.podium-open) header .logo img{width:min(70vw,400px);max-height:clamp(28px,5.5dvh,60px);filter:drop-shadow(0 3px 0 #14254d55)}
+body.racing .controls{flex:0 0 auto;display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;padding:6px 8px 4px;background:none}
+body.racing .ctl{background:none;border:0;padding:0;gap:6px;box-shadow:none}
+body.racing .ctl-weather,body.racing .ctl-seed{display:none}
+body.racing .controls button{background:var(--mj-cream);color:var(--mj-ink);border:3px solid var(--mj-ink);border-radius:12px;
+  box-shadow:0 3px 0 var(--mj-ink);font:400 13px/1 'Luckiest Guy',system-ui;letter-spacing:.02em;padding:8px 9px 5px;min-height:34px;white-space:nowrap;text-transform:none}
+body.racing .controls button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--mj-ink)}
+body.racing .ctl-cam button.active,body.racing .ctl-cam button[aria-pressed="true"]{background:linear-gradient(180deg,var(--mj-lava2),var(--mj-lava));color:#fff;outline:0;text-shadow:0 2px 0 #14254d66}
+body.racing main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0 8px max(8px,env(safe-area-inset-bottom));box-sizing:border-box;width:100%;max-width:1100px;margin:0 auto}
+body.racing .hud{flex:0 0 auto;margin:0;gap:6px;justify-content:center}
+body.racing .hud #seedView{display:none}
+body.racing .hud .badge{background:var(--mj-cream);color:var(--mj-ink);border:2px solid var(--mj-ink);border-radius:999px;padding:4px 10px 3px;font:800 12px/1.2 system-ui;letter-spacing:0;box-shadow:0 2px 0 var(--mj-ink)}
+body.racing .hud #status b{font:400 14px/1 'Luckiest Guy',system-ui;color:var(--mj-lava)}
+body.racing .hud #eventView{background:var(--mj-pink);color:#fff}
+body.racing .hud .badge[hidden]{display:none}
+body.racing .replaybar{flex:0 0 auto}
+body.racing .stage{flex:1 1 auto;min-height:120px;border:4px solid var(--mj-ink);border-radius:18px;box-shadow:0 5px 0 var(--mj-ink);background:#cfe3a8}
+body.racing .stage canvas{position:absolute;inset:0;width:100%;height:100%!important}
+body.racing .rankings{flex:0 0 auto;margin:2px 0 0;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+body.racing .rank{background:var(--mj-cream);color:var(--mj-ink);border:2px solid var(--mj-ink);border-radius:12px;box-shadow:0 2px 0 var(--mj-ink);
+  padding:4px 7px;gap:1px 7px;grid-template-columns:24px minmax(0,1fr)}
+body.racing .rank .pos{width:22px;height:22px;border-radius:50%;background:var(--mj-blue);color:#fff;display:grid;place-items:center;font:400 13px/1 'Luckiest Guy',system-ui;padding-top:2px;box-sizing:border-box}
+body.racing .rank .names{min-width:0;line-height:1.1}
+body.racing .rank .names strong{display:block;font:400 14px/1.1 'Luckiest Guy',system-ui;color:var(--mj-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:2px}
+body.racing .rank .names span{display:flex;gap:6px;min-width:0;font:600 11px/1.2 system-ui;color:#14254dcc}
+body.racing .rank .rk-rider{flex:0 0 auto}
+body.racing .rank .names em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.racing .rank .rk-mood{display:none;flex:0 1 auto;min-width:0;color:var(--mj-lava);font-weight:800}
+body.racing .rank .meter{grid-column:1/-1;height:5px;background:#14254d22;border-radius:9px;overflow:hidden}
+body.racing .rank .meter i{background:linear-gradient(90deg,var(--mj-lava2),var(--mj-lava))}
+body.racing .rank.you{background:var(--mj-pink);border-color:var(--mj-ink)}
+body.racing .rank.you .names strong,body.racing .rank.you .names span,body.racing .rank.you .rk-mood{color:#fff}
+body.racing .rank.you .pos{background:#fff;color:var(--mj-pink)}
+body.racing .rank.you .meter{background:#ffffff55}
+body.racing .rank.you .meter i{background:#fff}
+@media(min-height:760px){body.racing .rank .rk-mood{display:inline}}
+body.racing .logbox,body.racing .note,body.racing .track-select,body.racing .team-select{display:none!important}
+body.racing:not(.podium-open) .results{display:none!important}
+body.racing:not(.podium-open) .mute{top:max(8px,env(safe-area-inset-top));bottom:auto;background:var(--mj-cream);color:var(--mj-ink);border:3px solid var(--mj-ink);box-shadow:0 3px 0 var(--mj-ink)}
+@media(max-width:650px){
+  body.racing:not(.podium-open) header{text-align:left;padding-right:96px}
+  body.racing:not(.podium-open) header .logo img{width:min(60vw,300px)}
+  body.racing .controls{gap:5px;padding:5px 6px 3px}
+  body.racing .ctl{gap:4px}
+  body.racing .controls button{font-size:12px;padding:7px 6px 4px;min-height:30px;border-width:2px}
+}
+@media(max-width:370px){body.racing .controls button{font-size:11px;padding:7px 5px 4px}}
+@media(min-width:900px){body.racing .rankings{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* ---- wallet v1 (Oct 24 2026): Sync your wallet + play KDU, Kudoken style ---- */
+:root{--kw-btn:#2fb8ff;--kw-btn-h:#5fd8ff;--kw-ink:#061826;--kw-grad:linear-gradient(115deg,#8ff6ff,#2fc2ff 50%,#3d7bff)}
+kudoken-wallet[hidden]{display:none!important}
+.pk-prize-foot{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pk-prize-foot .pk-prize-note{margin:0;font-size:11px;max-width:15em;line-height:1.2;text-align:left}
+.mjw-btn{display:inline-flex;align-items:center;gap:6px;background:var(--kw-btn);color:var(--kw-ink);border:2px solid var(--kw-ink);border-radius:999px;
+  padding:5px 12px 5px 6px;font:800 13px/1 system-ui;letter-spacing:0;text-transform:none;box-shadow:0 2px 0 var(--kw-ink);cursor:pointer;min-height:30px;white-space:nowrap}
+.mjw-btn:hover,.mjw-btn:focus-visible{background:var(--kw-btn-h)}
+.mjw-btn .kd-coin,.mjw .kd-coin{font-size:11px}
+.mjw{display:inline-flex;align-items:center;gap:6px;background:var(--kw-grad);color:var(--kw-ink);border:2px solid var(--kw-ink);border-radius:999px;padding:4px 10px 4px 5px;font:800 12px/1 system-ui;white-space:nowrap}
+.mjw-addr{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.mjw-bal b{font:400 14px/1 'Luckiest Guy',system-ui}
+.mjw-msg{width:100%;font:700 11px/1.2 system-ui;color:#fff}
+.pod-wallet .mjw-msg{color:var(--mj-ink)}
+.pod-wallet{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px}
+.pod-wallet .mj-wallet{display:inline-flex}
+.pw-gain b{font:400 18px/1 'Luckiest Guy',system-ui}
+.mjw-sheet{position:fixed;inset:0;z-index:200;background:#061826aa;display:grid;place-items:center;padding:16px}
+.mjw-sheet[hidden]{display:none}
+.mjw-card{background:var(--mj-cream);color:var(--mj-ink);border:4px solid var(--mj-ink);border-radius:20px;box-shadow:0 6px 0 var(--mj-ink);padding:16px;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.mjw-card h3{margin:0;font:400 24px/1 'Luckiest Guy',system-ui}
+.mjw-card p{margin:0;font:600 14px/1.35 system-ui}
+.mjw-x{background:none;border:0;color:var(--mj-ink);font:700 13px system-ui;text-decoration:underline;cursor:pointer}
+.pk-prize-foot{flex-wrap:nowrap}
+.pk-prize-foot .pk-prize-note{font-size:10.5px;max-width:none;flex:0 1 auto;min-width:0}
+@media(max-width:380px){.pk-prize-foot .mjw-btn{font-size:12px;padding:4px 9px 4px 5px}.pk-prize-foot .mjw{font-size:11px;padding:3px 8px 3px 4px}}
+.pod-wallet,.pod-wallet b{text-transform:none}
+/* ---- title v4 (Oct 24 2026): no card. Full screen daylight scene, logo + tagline + credit pinned at the
+   top, the middle left open for the characters, ALOHA + HIGH SCORES / MUSIC sitting right above the runner strip. ---- */
+.intro{background:#bfe6ff;display:block}
+.intro video,.intro video.iv{inset:0;height:100%;background:transparent}
+.intro .intro-scrim,.intro-scrim{background:linear-gradient(180deg,#0b1d3a55 0%,#0b1d3a00 30%,#0b1d3a00 100%)!important}
+.intro-body{position:absolute!important;left:0;right:0;top:0;bottom:calc(22vh + 46px);margin:0 auto!important;max-width:560px;
+  box-sizing:border-box;padding:max(10px,env(safe-area-inset-top)) 12px 6px;display:flex;flex-direction:column;
+  justify-content:flex-start;align-items:center;text-align:center}
+.intro-bot{margin-top:auto}
+@media (max-aspect-ratio:3/4) and (max-height:720px){.intro-body{bottom:calc(19vh + 30px)}}
+@media (min-aspect-ratio:3/4){.intro-body{bottom:34%}}
+.intro-logo img{width:min(88vw,480px);aspect-ratio:1216/220;filter:drop-shadow(0 4px 0 #14254d66) drop-shadow(0 8px 14px #0005)}
+.intro-top,.intro-bot{width:100%;display:flex;flex-direction:column;align-items:center}
+.intro-tag{font:400 clamp(22px,6.6vw,30px)/1.05 'Luckiest Guy',system-ui;color:#fff;letter-spacing:.02em;margin-top:2px;
+  -webkit-text-stroke:1.5px var(--mj-ink,#102A5C);paint-order:stroke fill;
+  text-shadow:0 3px 0 var(--mj-ink,#102A5C),0 0 12px #2AA8FFcc,0 4px 14px #0008}
+.intro-credit{margin-top:6px;padding:4px 12px;border-radius:14px;background:#102A5Cb3;color:#fff;
+  font:800 13px/1.3 system-ui;letter-spacing:0;max-width:calc(100% - 8px);box-sizing:border-box}
+.intro-credit span{display:block;white-space:normal}
+.intro-credit span:last-child{color:#9fdcff}
+.intro-cta{background:linear-gradient(180deg,#ffb44a 0%,var(--mj-lava,#ff6a2b) 45%,var(--mj-pink,#E0517D) 100%);color:#fff;
+  border:4px solid var(--mj-ink,#102A5C);border-radius:20px;box-shadow:0 6px 0 var(--mj-ink,#102A5C),inset 0 3px 0 #fff8;
+  text-shadow:0 2px 0 #9b2f12;font-family:'Luckiest Guy',system-ui;font-weight:400;margin:0 auto;padding:10px 40px 8px;max-width:100%}
+.intro-cta:active{transform:translateY(4px);box-shadow:0 2px 0 var(--mj-ink,#102A5C)}
+.intro-row{display:flex;gap:10px;justify-content:center;margin-top:12px;max-width:100%}
+.intro-hs,.intro-music{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;white-space:nowrap;
+  background:var(--mj-cream,#fff4dc);color:var(--mj-ink,#102A5C);border:3px solid var(--mj-ink,#102A5C);box-shadow:0 3px 0 var(--mj-ink,#102A5C);
+  font:400 15px/1 'Luckiest Guy',system-ui;letter-spacing:.02em;padding:9px 14px 6px;min-height:40px;border-radius:999px;flex:0 1 auto;box-sizing:border-box}
+.intro-music{background:var(--mj-blue,#2AA8FF);color:#fff}
+.intro-sub{display:none}
+/* ---- title v5 (Oct 24 2026): stacked MONKEY / JOCKEY wordmark is the hero, tagline and credit clearly smaller ---- */
+.intro-body{padding-top:max(4.5vh,calc(env(safe-area-inset-top) + 18px))}
+.intro-logo img{width:min(95vw,560px);max-height:30vh;aspect-ratio:502/308;object-fit:contain;
+  filter:drop-shadow(0 5px 0 #14254d99) drop-shadow(0 12px 22px #000a)}
+.intro-tag{font-size:clamp(17px,5vw,24px);margin-top:10px}
+.intro-credit{font-size:11px;padding:3px 10px;margin-top:6px}
+/* ---- title v9 (Oct 24 2026): words pushed to the very top, buttons and credit down to the race strip, middle clear for rider faces ---- */
+.intro-body{display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+  padding-top:max(1vh,calc(env(safe-area-inset-top) + 4px))!important;padding-bottom:6px!important}
+.intro-logo{margin:0!important}
+.intro-logo img{max-height:24vh}
+.intro-tag{margin-top:2px}
+.intro-bot{margin-top:auto}
+.intro-row{margin-top:10px}
+.intro-credit{margin-top:8px}
+/* ---- title v10 (Oct 25 2026): buttons + credit to the top, logo + tagline in the center ---- */
+.intro-body{justify-content:flex-start!important;padding-top:max(8px,calc(env(safe-area-inset-top) + 6px))!important}
+.intro-bot{order:0;margin-top:0!important}
+.intro-logo{order:1;margin-top:auto!important}
+.intro-top{order:2;margin-bottom:auto}
+.intro-row{margin-top:8px}
+.intro-credit{margin-top:6px}
+/* ---- title v11 (Oct 25 2026): logo + tagline sit ON the seam between the title video and the race strip.
+   --seam = race strip height (same rules as .intro-parade). The body becomes a 2*--half box centered on the
+   seam so the logo block centers on it; the buttons + credit stay pinned at the top like v10. ---- */
+.intro{--seam:34vh;--half:24vh}
+@media (max-aspect-ratio:3/4){.intro{--seam:calc(22vh + 46px)}}
+@media (max-aspect-ratio:3/4) and (max-height:720px){.intro{--seam:calc(19vh + 30px)}}
+.intro-body{top:auto!important;bottom:calc(var(--seam) - var(--half))!important;height:calc(2 * var(--half));
+  padding:0 12px!important;justify-content:center!important;overflow:visible}
+.intro-bot{position:absolute;left:12px;right:12px;width:auto!important;
+  top:calc(var(--seam) + var(--half) - 100vh + max(8px,calc(env(safe-area-inset-top) + 6px)))}
+@supports (height:100dvh){.intro-bot{top:calc(var(--seam) + var(--half) - 100dvh + max(8px,calc(env(safe-area-inset-top) + 6px)))}}
+.intro-logo,.intro-top{margin:0!important}
+.intro-logo img{max-height:17vh}
+/* ---- title v12 (Oct 25 2026): top group reordered - credit (tiny, very top), HIGH SCORES + MUSIC row,
+   then the ALOHA / lets race button below them, bigger and clearly the main thing. Logo seam unchanged. ---- */
+.intro-bot{display:flex!important;flex-direction:column;align-items:center;
+  top:calc(var(--seam) + var(--half) - 100vh + max(4px,calc(env(safe-area-inset-top) + 2px)))}
+@supports (height:100dvh){.intro-bot{top:calc(var(--seam) + var(--half) - 100dvh + max(4px,calc(env(safe-area-inset-top) + 2px)))}}
+.intro-bot .intro-credit{order:0;margin:0 0 4px!important;font-size:.72em;line-height:1.2;opacity:.85}
+.intro-bot .intro-row{order:1;margin:0!important;gap:6px}
+.intro-bot .intro-row button{padding-top:5px;padding-bottom:5px;min-height:0}
+.intro-bot .intro-cta{order:2;margin:14px auto 0!important;padding:16px 58px!important;max-width:calc(100vw - 32px)}
+.intro-bot .intro-cta span:first-child{font-size:28px}
+.intro-bot .intro-cta span:last-child{font-size:21px;margin-top:4px}
+.intro-bot .intro-sub{order:3}
+/* v12: clear gap between logo image and tagline (group stays centered on the seam via .intro-body centering) */
+.intro-logo img{display:block;margin:0 auto}
+.intro-top{margin-top:clamp(8px,1.6vh,16px)!important}
+/* ---- title v13 (Oct 25 2026): compact top strip hugging the top edge so rider faces (25-50% down) stay clear.
+   v12 enlargement undone: ALOHA / lets race is a ~90px CIRCLE pinned top-right (safe-area aware); the tiny credit
+   line and HIGH SCORES (+MUSIC) sit compact at top-left, never under the circle. Logo/tagline seam unchanged. ---- */
+.intro-bot{align-items:flex-start!important;min-height:90px;padding-right:100px;box-sizing:border-box;
+  top:calc(var(--seam) + var(--half) - 100vh + max(6px,calc(env(safe-area-inset-top) + 4px)))}
+@supports (height:100dvh){.intro-bot{top:calc(var(--seam) + var(--half) - 100dvh + max(6px,calc(env(safe-area-inset-top) + 4px)))}}
+.intro-bot{right:max(10px,env(safe-area-inset-right))!important;left:max(10px,env(safe-area-inset-left))!important}
+.intro-bot .intro-cta{order:0;position:absolute;top:0;right:0;width:90px;height:90px;border-radius:50%;
+  margin:0!important;padding:0!important;max-width:none;display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  box-sizing:border-box;letter-spacing:.02em}
+.intro-bot .intro-cta span:first-child{font-size:20px;letter-spacing:.04em}
+.intro-bot .intro-cta span:last-child{font-size:13px;margin-top:1px;letter-spacing:0;white-space:nowrap}
+.intro-bot .intro-credit{order:0;margin:0 0 6px!important;padding:2px 8px;font-size:10px;line-height:1.2;text-align:left;max-width:100%}
+.intro-bot .intro-row{order:1;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:0!important}
+.intro-bot .intro-row button{font-size:14px;padding:6px 11px 4px;min-height:0}
+/* ---- title v14 (Oct 25 2026): credit + HIGH SCORES (+MUSIC) move DOWN onto the race strip, centered, between the
+   tagline and SOUND ON (stacked above it so they never touch it); nothing at top-left. ALOHA circle keeps its
+   size/position but is white with the logo's blue (#1d4fc4) lettering and dark-navy (#14254d) outline. ---- */
+.intro-bot{padding-right:0!important;min-height:90px}
+.intro-bot .intro-row,.intro-bot .intro-credit{position:fixed;left:0;right:0;margin:0 auto!important;z-index:5}
+.intro-bot .intro-credit{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 44px);width:max-content;max-width:calc(100vw - 20px);
+  box-sizing:border-box;padding:2px 8px;font-size:10px;line-height:1.3;text-align:center;white-space:nowrap;overflow:visible}
+.intro-bot .intro-row{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 66px);width:max-content;max-width:calc(100vw - 20px);
+  justify-content:center!important;flex-wrap:nowrap!important;gap:6px}
+.intro-bot .intro-cta,.intro-bot .intro-cta:hover,.intro-bot .intro-cta:active{background:#fff!important;background-image:none!important;
+  color:#1d4fc4!important;border:3px solid #14254d!important;box-shadow:0 3px 0 #14254d!important;text-shadow:none!important}
+.intro-bot .intro-cta span{color:#1d4fc4!important}
+/* v14b: credit (2 short lines) sits on the bottom row, centered in the space LEFT of SOUND ON; buttons centered above */
+.intro-bot .intro-credit{left:max(10px,env(safe-area-inset-left));right:132px;bottom:max(10px,env(safe-area-inset-bottom))}
+.intro-bot .intro-row{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 46px)}
+.intro.music-on .intro-bot .intro-music,#intro.music-on .intro-music{display:none!important}
+/* v14c laptop/desktop (>=651px wide; phones unchanged): ALOHA circle pinned to the viewport's top-right corner,
+   just under the top-right SOUND ON pill; credit centered on the bottom edge (SOUND ON isn't down there). */
+@media (min-width:651px){
+  .intro-bot .intro-cta{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 50px);right:max(14px,env(safe-area-inset-right));left:auto}
+  .intro-bot .intro-credit{left:0;right:0;bottom:8px}
+  .intro-bot .intro-row{bottom:44px}
+}
+/* v14d laptop: the rise animation's held transform made .intro-body the containing block for the fixed items;
+   drop the hold after it finishes so ALOHA / credit / buttons pin to the real viewport */
+@media (min-width:651px){.intro-body{animation-fill-mode:backwards!important}}
+/* ---- title v15 (Oct 25 2026): tagline moves to the TOP center (safe-area aware); HIGH SCORES hidden on the title
+   only; ALOHA circle bigger (120px phones / 150px laptops) with thicker outline, stronger shadow and a gentle pulse;
+   laptop logo much bigger on the seam. Phones: circle sits just under the tagline at top-right so they never touch. ---- */
+.intro{--tagtop:max(8px,calc(env(safe-area-inset-top) + 6px))}
+.intro-body .intro-top{position:absolute;left:10px;right:10px;width:auto!important;z-index:6;
+  top:calc(var(--seam) + var(--half) - 100vh + var(--tagtop))}
+@supports (height:100dvh){.intro-body .intro-top{top:calc(var(--seam) + var(--half) - 100dvh + var(--tagtop))}}
+.intro-top .intro-tag{font-size:clamp(17px,5.2vw,24px);margin:0!important;text-align:center}
+#intro #hsTitleBtn{display:none!important}
+.intro-bot{top:calc(var(--seam) + var(--half) - 100vh + var(--tagtop) + max(clamp(66px,17vw,76px),4.6rem))}
+@supports (height:100dvh){.intro-bot{top:calc(var(--seam) + var(--half) - 100dvh + var(--tagtop) + max(clamp(66px,17vw,76px),4.6rem))}}
+.intro-bot .intro-cta{width:120px;height:120px;animation:mjAlohaPulse 2.2s ease-in-out infinite!important}
+.intro-bot .intro-cta,.intro-bot .intro-cta:hover,.intro-bot .intro-cta:active{border:5px solid #14254d!important;
+  box-shadow:0 5px 0 #14254d,0 10px 22px #000a,0 0 0 4px #ffffffaa!important}
+.intro-bot .intro-cta span:first-child{font-size:28px}
+.intro-bot .intro-cta span:last-child{font-size:17px;margin-top:2px}
+@keyframes mjAlohaPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #ffffff00)}
+  50%{transform:scale(1.06);filter:drop-shadow(0 0 14px #ffffffee) drop-shadow(0 0 22px #2AA8FFcc)}}
+@media (prefers-reduced-motion:reduce){.intro-bot .intro-cta{animation:none!important}}
+@media (min-width:651px){
+  .intro-bot .intro-cta{width:150px;height:150px;top:calc(max(8px,env(safe-area-inset-top)) + 54px)}
+  .intro-bot .intro-cta span:first-child{font-size:34px}
+  .intro-bot .intro-cta span:last-child{font-size:21px}
+  .intro-top .intro-tag{font-size:26px}
+  .intro{--half:21vh}
+  .intro-logo img{max-height:38vh!important;width:min(70vw,900px)!important}
+}
+/* ---- title v16 (Oct 25 2026): NO boxes/pills/frames behind title text - text sits on the scene, readable via navy
+   stroke + soft dark shadow. Tagline big (2 lines) at top; credit much larger on the race strip, no box. MUSIC and
+   SOUND ON keep a button shape but are ~40% opaque so racers show through. ---- */
+#intro .intro-top,#intro .intro-tag,#intro .intro-bot,#intro .intro-row,#intro .intro-credit,#intro .intro-credit span{
+  background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+#intro .intro-tag,#intro .intro-credit span{color:#fff;-webkit-text-stroke:5px #14254d;paint-order:stroke fill;
+  text-shadow:0 3px 0 #14254d,0 4px 14px #000d,0 0 6px #000a!important}
+#intro .intro-credit span:last-child{color:#bfe8ff}
+.intro-top .intro-tag{font-size:clamp(25px,7.1vw,32px);line-height:1.08;max-width:none!important;width:auto!important;white-space:normal;text-wrap:balance}
+.intro-bot{top:calc(var(--seam) + var(--half) - 100vh + var(--tagtop) + clamp(76px,20vw,88px))}
+@supports (height:100dvh){.intro-bot{top:calc(var(--seam) + var(--half) - 100dvh + var(--tagtop) + clamp(76px,20vw,88px))}}
+.intro-bot .intro-credit{left:0!important;right:0!important;width:max-content;max-width:calc(100vw - 16px);padding:0!important;
+  bottom:calc(max(10px,env(safe-area-inset-bottom)) + 48px)!important;font-size:15.5px!important;line-height:1.25!important;
+  opacity:1!important;text-align:center!important}
+.intro-bot .intro-credit span{display:block;white-space:nowrap}
+.intro-bot .intro-row{left:max(10px,env(safe-area-inset-left))!important;right:auto!important;margin:0!important;
+  bottom:max(10px,env(safe-area-inset-bottom))!important}
+#intro .intro-music{background:rgba(42,168,255,.4)!important;background-image:none!important;border:2px solid #14254dcc!important;
+  box-shadow:none!important;color:#fff!important;text-shadow:0 1px 0 #14254d,0 2px 6px #000c}
+body:not(.racing):not(.podium-open) .mute{background:rgba(255,246,224,.4)!important;color:#fff!important;
+  border-color:#14254dcc!important;box-shadow:none!important;text-shadow:0 1px 0 #14254d,0 2px 6px #000c}
+@media (min-width:651px){
+  .intro-top .intro-tag{font-size:40px}
+  #intro .intro-tag{-webkit-text-stroke:6px #14254d}
+  .intro-bot .intro-credit{font-size:20px!important;bottom:12px!important}
+  .intro-bot .intro-row{left:0!important;right:0!important;margin:0 auto!important;bottom:74px!important}
+  .intro-bot .intro-cta{top:calc(max(8px,env(safe-area-inset-top)) + 54px)}
+  #intro .intro-music{font-size:15px!important;padding:5px 14px!important;min-height:32px}
+}
+/* ---- title v17 (Oct 25 2026): credit line pinned to the very bottom edge (safe-area aware), phones + laptops.
+   Phones: MUSIC (bottom-left) and SOUND ON (bottom-right) stay in the bottom corners, just above the credit row. ---- */
+.intro-bot .intro-credit{bottom:max(6px,env(safe-area-inset-bottom))!important}
+@media (max-width:650px){
+  .intro-bot .intro-row{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 46px)!important}
+  body:not(.racing):not(.podium-open) .mute{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 46px)}
+}
+@media (max-width:650px){
+  .intro-body{animation-fill-mode:backwards!important}
+  body:not(.racing):not(.podium-open) .mute{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 46px)!important;top:auto!important}
+}
+
+/* ---- landscape race (Nov 23 2026): phone turned sideways during gameplay.
+   Title, picker and podium are unchanged — every rule is scoped to body.racing.
+   Short landscape: compact top chrome, standings in a side column so the
+   race canvas gets the remaining height. Mid-race rotate reflows with resize. */
+@media (orientation: landscape) and (max-height: 620px){
+  body.racing:not(.podium-open) .app{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"head ctl" "main main";
+    height:100vh;height:100dvh;
+  }
+  body.racing:not(.podium-open) header{
+    grid-area:head;
+    text-align:left;
+    padding:max(2px,env(safe-area-inset-top)) 8px 2px max(8px,env(safe-area-inset-left));
+    display:flex;align-items:center;
+  }
+  body.racing:not(.podium-open) header .logo img{
+    width:auto;max-height:22px;max-width:28vw;
+  }
+  body.racing:not(.podium-open) .controls{
+    grid-area:ctl;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:5px;
+    padding:max(2px,env(safe-area-inset-top)) 132px 2px 8px;
+  }
+  body.racing:not(.podium-open) .controls button{
+    font-size:12px;padding:5px 7px 3px;min-height:26px;border-width:2px;
+  }
+  body.racing:not(.podium-open) main{
+    grid-area:main;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-content:stretch;
+    min-height:0;
+    gap:2px 6px;
+    padding:0 max(8px,env(safe-area-inset-right)) max(2px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  }
+  body.racing:not(.podium-open) .hud,
+  body.racing:not(.podium-open) .replaybar{
+    flex:0 0 100%;
+    width:100%;
+    margin:0;gap:4px;
+  }
+  body.racing:not(.podium-open) .hud .badge{padding:2px 8px;font-size:11px}
+  body.racing:not(.podium-open) .hud #status b{font-size:13px}
+  body.racing:not(.podium-open) .stage{
+    flex:1 1 0;
+    min-width:0;min-height:0;
+    border-width:3px;border-radius:14px;box-shadow:0 3px 0 var(--mj-ink);
+  }
+  body.racing:not(.podium-open) .rankings{
+    flex:0 0 168px;
+    width:168px;
+    min-height:0;
+    grid-template-columns:1fr;
+    gap:2px;margin:0;
+    align-content:start;
+    align-self:stretch;
+    overflow:auto;
+    max-height:100%;
+  }
+  body.racing:not(.podium-open) .rank{
+    padding:1px 6px;border-radius:10px;box-shadow:0 1px 0 var(--mj-ink);
+  }
+  body.racing:not(.podium-open) .rank .pos{width:18px;height:18px;font-size:11px;padding-top:1px}
+  body.racing:not(.podium-open) .rank .names strong{font-size:12px;padding-top:1px}
+  body.racing:not(.podium-open) .rank .names span{font-size:10px}
+  body.racing:not(.podium-open) .rank .meter{height:3px}
+  body.racing:not(.podium-open) .mute{
+    top:max(2px,env(safe-area-inset-top));
+    right:max(6px,env(safe-area-inset-right));
+    padding:3px 8px;font-size:10px;min-height:26px;gap:4px;
+  }
+}

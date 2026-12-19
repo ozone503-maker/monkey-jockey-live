@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121514">
+<title>Monkey Jockey | digital rescue dog racing</title>
+<link rel="icon" href="/assets/favicon/b/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon/b/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/favicon/b/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<!-- link previews (Open Graph / Twitter). Static image built from existing art by tools/build_og.py. No analytics, no pixels. -->
+<meta name="description" content="Monkey Jockey is digital rescue dog racing from Kudoken and BROBOTS Space Factory. Pick one of eight real rescue dogs and a rider like Monkey Jockey, Ipo, Nonna or Fonk, race 900 m down a lava rock trail through the Hawaiian jungle, then share your replay and challenge friends to beat it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Monkey Jockey">
+<meta property="og:title" content="Monkey Jockey | digital rescue dog racing">
+<meta property="og:description" content="Pick a rescue dog and a rider, race the Punahēle Sprint (900 m), then share your replay.">
+<meta property="og:url" content="https://monkeyjockey.space/">
+<meta property="og:image" content="https://monkeyjockey.space/assets/share/og-card.jpg?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:alt" content="Monkey Jockey riding Penny the rescue dog with other rescue dogs and riders racing down a Hawaiian volcano lava trail">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Monkey Jockey | digital rescue dog racing">
+<meta name="twitter:description" content="Pick a rescue dog and a rider, race the Punahēle Sprint (900 m), then share your replay.">
+<meta name="twitter:image" content="https://monkeyjockey.space/assets/share/og-card.jpg?v=5">
+<meta name="twitter:image:alt" content="Monkey Jockey riding Penny the rescue dog with other rescue dogs and riders racing down a Hawaiian volcano lava trail">
+<link rel="stylesheet" href="styles/main.css">
+<!-- title (Oct 18): painted logo image + Gochi Hand tagline (self-hosted), preloaded so neither pops in late -->
+<link rel="preload" href="assets/logo/mj-wordmark-stacked.svg" as="image" type="image/svg+xml">
+<!-- title2: title parade art first, so the title never waits behind race art -->
+<link rel="preload" href="assets/bg/side-far.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/bg/side-ground.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/bg/side-plants.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/beaux/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/beaux/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/beaux/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/beaux/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/diva/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/diva/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/diva/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/diva/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/ghostbuster/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/ghostbuster/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/ghostbuster/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/ghostbuster/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/kira/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/kira/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/kira/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/kira/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/meatball/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/meatball/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/meatball/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/meatball/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/mike/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/mike/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/mike/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/mike/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/noodle/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/noodle/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/noodle/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/noodle/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/penny/gallop-e.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/penny/gallop-f.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/penny/gallop-g.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/dogs/penny/gallop-h.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/dinny-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/erv-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/fonk-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/ipo-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/monkey-jockey-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/mystery-drone-pilot-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/nonna-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/riders/shockbot-side.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/fonts/LuckiestGuy-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/GochiHand-400.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<!-- sound: one visible toggle on every screen; nothing plays before the first tap -->
+<button id="muteBtn" class="mute" type="button" aria-pressed="false">🔊 SOUND ON</button>
+<audio id="aud-theme"   src="assets/audio/theme.mp3"      preload="auto" loop></audio>
+<audio id="aud-menu"    src="assets/audio/menu-loop.mp3"  preload="auto" loop></audio>
+<audio id="aud-start"   src="assets/audio/race-start.mp3" preload="auto"></audio>
+<audio id="aud-race"    src="assets/audio/race-loop.mp3"  preload="auto" loop></audio>
+<audio id="aud-victory" src="assets/audio/victory.mp3"    preload="auto"></audio>
+
+<!-- title screen -->
+<div class="intro" id="intro">
+  <!-- vid: title clip sequence (js/titlevid.js). Two stacked videos: the visible one plays, the
+       other preloads ONLY the next clip, then a 0.3 s crossfade swaps them. Clip 1 is in the HTML so it
+       starts before any script runs; nothing in the game waits on these. -->
+  <video id="introVid" class="iv on top" muted playsinline autoplay preload="auto"
+         poster="assets/video/title-5-poster.jpg" src="assets/video/title-5.mp4"></video>
+  <video id="introVid2" class="iv" muted playsinline preload="none"></video>
+  <div class="intro-scrim"></div>
+  <!-- moving title: the eight teams gallop across a scrolling road (js/title.js) -->
+  <canvas id="titleParade" class="intro-parade" aria-hidden="true"></canvas>
+  <div class="intro-body">
+    <h1 class="intro-logo"><img src="assets/logo/mj-wordmark-stacked.svg" alt="Monkey Jockey" width="502" height="308" fetchpriority="high" decoding="async"></h1>
+    <div class="intro-top">
+    <div class="intro-tag">digital rescue dog racing<br>on a volcano</div>
+    </div>
+    <div class="intro-bot">
+    <button id="enterBtn" class="primary intro-cta" aria-label="ALOHA, lets race"><span>ALOHA</span><span>lets race</span></button>
+    <div class="intro-row">
+    <button id="hsTitleBtn" class="secondary intro-hs" type="button">&#127942; HIGH SCORES</button>
+    <button id="musicBtn" class="intro-music" type="button" aria-label="Tap for music">&#127925; MUSIC</button>
+    </div>
+    <div class="intro-credit"><span>brought to you by</span> <span>Kudoken and BROBOTS Space Factory</span></div>
+    <div class="intro-sub">Punah&#275;le Sprint, 900 m</div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+<header>
+  <h1 class="logo"><img src="assets/logo/mj-wordmark-final.svg" alt="Monkey Jockey" width="1216" height="220"></h1>
+  <div class="tag">brought to you by Kudoken, Punahēle launch build</div>
+</header>
+
+<div class="controls">
+  <div class="ctl ctl-weather">
+    <label>Weather</label>
+    <select id="weather">
+      <option value="sunny-day">Sunny Day</option>
+      <option value="rainy-day">Rainy Day</option>
+    </select>
+  </div>
+  <div class="ctl ctl-seed">
+    <label>Seed</label>
+    <input id="seed" inputmode="numeric" value="83479126">
+  </div>
+  <div class="ctl ctl-race">
+    <button id="teamBtn" class="secondary">CHANGE TEAM</button>
+    <button id="replayBtn" class="secondary" title="Same seed, same teams">RUN IT BACK</button>
+    <button id="hsMenuBtn" class="secondary" type="button">&#127942; SCORES</button>
+  </div>
+  <div class="ctl ctl-cam" role="group" aria-label="Camera">
+    <button id="frontBtn" class="secondary active" aria-pressed="true">FRONT</button>
+    <button id="sideBtn" class="secondary" aria-pressed="false">SIDE</button>
+  </div>
+</div>
+
+<main>
+  <!-- Track Select -->
+  <div class="track-select" id="trackSelect">
+    <div class="track-card active" data-id="punahele">
+      <h3>Punahēle Sprint</h3>
+      <div class="meta">900 m, active now</div>
+      <div class="volcano-hint">Distant volcano silhouettes in menus, road + ʻōhiʻa rainforest on course</div>
+    </div>
+    <div class="track-card locked" data-id="rainforest">
+      <div class="lock">LOCKED</div>
+      <h3>Rainforest Run</h3>
+      <div class="meta">1400 m, unlocks January 1, 2027</div>
+      <div class="volcano-hint">Coming later with broader Big Island vistas</div>
+    </div>
+    <div class="track-card locked" data-id="kilauea">
+      <div class="lock">LOCKED</div>
+      <h3>Kīlauea Long Run</h3>
+      <div class="meta">2100 m, unlocks February 14, 2027</div>
+      <div class="volcano-hint">Volcano energy becomes more thematic</div>
+    </div>
+  </div>
+
+  <!-- Team select: pick one dog + one rider. The rest of the field pairs
+       up deterministically from the seed. Hidden for the whole race. -->
+  <div class="team-select" id="teamSelect">
+    <div class="reel">
+      <video id="reelA" muted playsinline loop preload="none"
+             src="assets/video/road-loop.mp4"></video>
+      <video id="reelB" muted playsinline loop preload="none"
+             src="assets/video/ghostbuster-loop.mp4"></video>
+      <!-- vid: reel loops wait (preload none, no autoplay) until the team screen opens, so the title clips get the bandwidth -->
+      <div class="reel-fade"></div>
+    </div>
+    <!-- pick v2 (Oct 23): one big swipeable card per step, team summary, prize strip -->
+    <div class="pk" id="pick">
+      <div class="pk-steps" role="tablist">
+        <button type="button" data-step="0" class="on">1 Dog</button>
+        <button type="button" data-step="1">2 Rider</button>
+        <button type="button" data-step="2">3 Race</button>
+      </div>
+      <div class="pk-step" data-step="0">
+        <h4 class="pk-h">Pick your dog</h4>
+        <div class="pk-car">
+          <button type="button" class="pk-arr prev" aria-label="Previous dog">&#8249;</button>
+          <div class="pk-track" id="dogGrid"></div>
+          <button type="button" class="pk-arr next" aria-label="Next dog">&#8250;</button>
+        </div>
+        <div class="pk-dots" id="dogDots"></div>
+        <button type="button" class="primary pk-next" data-go="1">Choose this dog</button>
+      </div>
+      <div class="pk-step" data-step="1" hidden>
+        <h4 class="pk-h">Pick your rider</h4>
+        <div class="pk-car">
+          <button type="button" class="pk-arr prev" aria-label="Previous rider">&#8249;</button>
+          <div class="pk-track" id="riderGrid"></div>
+          <button type="button" class="pk-arr next" aria-label="Next rider">&#8250;</button>
+        </div>
+        <div class="pk-dots" id="riderDots"></div>
+        <button type="button" class="primary pk-next" data-go="2">Choose this rider</button>
+      </div>
+      <div class="pk-step" data-step="2" hidden>
+        <h4 class="pk-h">Your team</h4>
+        <div class="showcase pk-team" id="showcase" aria-live="polite"></div>
+        <div class="yourteam" id="yourTeam"></div>
+        <button id="goBtn" class="primary pk-race"><span>RACE</span><span class="race-sub">sync to win up to 100 Kudoken</span></button>
+        <div class="pk-edit"><button type="button" data-go="0">Change dog</button><button type="button" data-go="1">Change rider</button></div>
+      </div>
+      <div class="pk-prize" aria-label="Kudoken prizes">
+        <div class="pk-prize-h">Kudoken prizes</div>
+        <div class="pk-prize-row">
+          <span><b>100</b>1st place</span><span><b>50</b>2nd place</span><span><b>25</b>3rd place</span><span><b>10</b>just for playing</span>
+        </div>
+        <div class="pk-prize-foot"><div class="mj-wallet"></div><div class="pk-prize-note">Play money, real Kudoken payouts coming soon</div></div>
+      </div>
+      <button type="button" class="pk-more" id="moreOpts" aria-expanded="false">More options</button>
+    </div>
+  </div>
+
+  <!-- race HUD: a strip above the canvas (it used to overlay and cover the track) -->
+  <div class="hud" id="hud">
+    <div class="badge" id="status">Punahēle Sprint</div>
+    <div class="badge" id="seedView">SEED 83479126</div>
+    <div class="badge" id="weatherView">SUNNY DAY</div>
+    <div class="badge" id="eventView" hidden></div>
+  </div>
+  <!-- replay controls (js/replay.js): shown only while a replay runs -->
+  <div class="replaybar" id="replayBar" hidden>
+    <span class="rp-tag">▶ REPLAY</span><span class="rp-rec">● REC</span><span class="rp-info" id="replayInfo"></span>
+    <span class="rp-btns"><button type="button" class="secondary" data-sp="1" aria-pressed="true">1×</button><button type="button" class="secondary" data-sp="0.5" aria-pressed="false">0.5×</button><button type="button" class="secondary" id="replaySkip">SKIP ⏭</button></span>
+  </div>
+  <div class="stage">
+    <canvas id="race" width="1280" height="720"></canvas>
+  </div>
+
+  <div id="results" class="results"></div>
+  <div id="rankings" class="rankings"></div>
+  <div class="logbox" id="sysLog">System log appears after race…</div>
+  <p class="note">Punahēle Sprint, 900 m, deterministic. Same seed, same team, same race.</p>
+</main>
+</div>
+
+<!-- wallet v1: connector only, kept hidden (js/wallet.js drives it) -->
+<kudoken-wallet mode="wallet" chain="base-sepolia" token="0xA3e077C25d3e2279B1429eDb9F25071674C53b51" hidden></kudoken-wallet>
+<div id="shareSheet" class="mjsheet" hidden></div>
+<div id="challenge" class="mjsheet" hidden></div>
+<div id="scoreSheet" class="mjsheet" hidden></div>
+
+<!-- Load order matters. Classic scripts, not ES modules, so the
+     folder also opens straight from the filesystem. -->
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/faces.js"></script>
+<script src="js/core.js"></script>
+<script src="js/rigs.js"></script>
+<script src="js/gait.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/race.js"></script>
+<script src="js/render.js"></script>
+<script src="js/front.js"></script>
+<script src="js/title.js"></script>
+<script src="js/titlevid.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/wallet.js"></script>
+<script src="js/ui.js"></script>
+<script src="/kudoken-wallet.js" defer></script>
+<script src="js/replay.js"></script>
+<script src="js/postforme.js"></script>
+<script src="js/highscores.js"></script>
+</body>
+</html>

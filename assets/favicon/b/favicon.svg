@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 -146 192 192"><defs><linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5fb8"/><stop offset="1" stop-color="#14254d"/></linearGradient></defs>
+<g transform="translate(0 -10) scale(1.14)">
+<path d="M-80 0 L-22 -78 Q0 -88 22 -78 L80 0 Z" fill="none" stroke="#fff4dc" stroke-width="24" stroke-linejoin="round"/>
+<g fill="#fff4dc"><circle cx="-16" cy="-104" r="16"/><circle cx="12" cy="-116" r="18"/><circle cx="32" cy="-98" r="15"/></g>
+<path d="M-80 0 L-22 -78 Q0 -88 22 -78 L80 0 Z" fill="url(#rock)" stroke="#14254d" stroke-width="10" stroke-linejoin="round"/>
+<path d="M-22 -78 Q0 -66 22 -78 L12 -52 Q6 -30 10 -14 Q0 -6 -6 -20 Q-2 -40 -12 -54 Z" fill="#ff7a1a"/>
+<circle cx="-16" cy="-104" r="9" fill="#ff7a1a" stroke="#14254d" stroke-width="5"/>
+<circle cx="12" cy="-116" r="11" fill="#ff7a1a" stroke="#14254d" stroke-width="5"/>
+<circle cx="32" cy="-98" r="8" fill="#ff7a1a" stroke="#14254d" stroke-width="5"/></g></svg>
