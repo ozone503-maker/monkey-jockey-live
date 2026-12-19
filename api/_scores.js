@@ -7,6 +7,7 @@
    All keys live under "mj:hs:" so the board can share a free database with another project safely. */
 'use strict';
 const crypto = require('crypto');
+const V = require('./_verify');
 
 const DOG_IDS = ['meatball','beaux','kira','penny','mike','diva','noodle','ghostbuster'];
 const RIDER_IDS = ['shockbot','nonna','ipo','erv','mystery-drone-pilot','monkey-jockey','dinny','fonk'];
@@ -78,15 +79,24 @@ function clientKey(req){
 const parse = m => { try{ return JSON.parse(m); }catch(e){ return null; } };
 const pub = e => e && ({name: e.name, dog: e.dog, rider: e.rider, time: e.time, date: e.date});
 
-/* validate a POST body -> entry, or {error} */
+/* validate a POST body -> entry, or {error}.
+   Dec 18 2026 (board item 2): the body must also carry the race seed and weather. The server replays that
+   race (api/_verify.js) and stores the replayed time, so a posted time can't be made up. */
 function validate(b){
   const name = cleanName(b && b.name);
   if(!name) return {error: 'name'};
   if(!DOG_IDS.includes(b.dog) || !RIDER_IDS.includes(b.rider)) return {error: 'team'};
   const t = Number(b.time);
   if(!Number.isFinite(t) || t < T_MIN || t > T_MAX) return {error: 'time'};
+  const sd = Number(b.seed);
+  if(!Number.isInteger(sd) || sd < 1 || sd > 4294967295) return {error: 'verify'};
+  if(!V.weatherIds().includes(b.weather)) return {error: 'verify'};
+  const run = V.replay(sd, b.weather, b.dog, b.rider);
+  if(!run || Math.abs(run.time - t) > V.TOLERANCE) return {error: 'verify'};
+  const time = Math.round(run.time * 1000) / 1000;
+  if(time < T_MIN || time > T_MAX) return {error: 'time'};
   return {entry: {id: crypto.randomBytes(6).toString('hex'), name, dog: b.dog, rider: b.rider,
-    time: Math.round(t * 1000) / 1000, date: new Date().toISOString().slice(0, 10)}};
+    time, seed: sd, weather: b.weather, date: new Date().toISOString().slice(0, 10)}};
 }
 
 module.exports = {DOG_IDS, RIDER_IDS, T_MIN, T_MAX, NAME_MAX, KEEP_ALL, KEEP_DUO, RL_MAX, RL_WINDOW, P,
