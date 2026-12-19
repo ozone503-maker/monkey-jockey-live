@@ -1299,3 +1299,7 @@ body:not(.racing).opts-open .controls label{color:#fff6e0;font-weight:800;text-s
    It holds no buttons, so let taps pass through it. */
 .intro-body .intro-top{pointer-events:none}
 #intro{cursor:pointer}   /* tap anywhere on the title enters the game */
+
+/* ---- art-v2 daily badge + streak flame (Rekker, Dec 19 2026) ---- */
+.daily-badge{width:22px;height:22px;vertical-align:-6px;margin-right:6px;pointer-events:none}
+.streak-flame{width:18px;height:18px;vertical-align:-4px;margin-right:4px;pointer-events:none}

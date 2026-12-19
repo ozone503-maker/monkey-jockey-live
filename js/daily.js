@@ -33,10 +33,20 @@ function dailyOnFinish(){
 }
 function dailyRender(){
   const done = dailyLoad().last === dailyDay(), n = dailyStreak();
-  document.querySelectorAll('#dailyBtn, #dailyBtn2').forEach(b =>
-    b.textContent = done ? "TODAY'S RACE ✓" : "TODAY'S RACE");
-  document.querySelectorAll('.daily-streak').forEach(s =>
-    s.textContent = n ? `${n} day streak` : 'Same race for everyone today');
+  document.querySelectorAll('#dailyBtn, #dailyBtn2').forEach(b => {
+    // keep the daily badge icon (art-v2) that sits before the label
+    const badge = b.querySelector('.daily-badge');
+    b.textContent = done ? "TODAY'S RACE ✓" : "TODAY'S RACE";
+    if(badge) b.prepend(badge);
+  });
+  document.querySelectorAll('.daily-streak').forEach(s => {
+    s.textContent = n ? `${n} day streak` : 'Same race for everyone today';
+    if(n){                                   // streak flame icon (art-v2), only while a streak is alive
+      const f = document.createElement('img');
+      f.className = 'streak-flame'; f.src = 'assets/art-v2/streak-flame.webp'; f.alt = ''; f.setAttribute('aria-hidden', 'true'); f.decoding = 'async';
+      s.prepend(f);
+    }
+  });
 }
 /* load today's seed + weather into the normal controls; the player still taps RACE */
 function dailyPick(){
