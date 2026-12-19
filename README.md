@@ -60,12 +60,37 @@ Claim, work, verify, mark done. Times HST.
 | 8 | Race pulse (2x, tap moment, FRONT view, REPLAY label) | Rekker | claimed 2026-12-18 22:45 HST, with 3D volcanic track and saddle-anchor prototype |
 | 9 | First-run clarity | | open |
 | 10 | Platform basics (analytics, PWA, social card, a11y) | | open |
+| 9a | Weather/Seed label contrast, Weather/Seed labels tied to inputs, SOUND pill overlapping the prize box on phone | Claude Duet | claimed 2026-12-18 22:55 HST, branch + PR, Rekker merges |
+| 11 | Saddle anchors for Rekker's 3D track | Claude Duet | done 2026-12-18 22:55 HST, PR #1 merged in this commit. Verified: sheet renders Monkey Jockey on Penny through all 4 gallop frames from the JSON alone, and on all 8 dogs at true scale |
+| 12 | FRONT view: rider grows with the dog | | open. js/front.js sizes the rider as `ds * .54 * RIDER_FRONT_SCALE`, and `ds` already includes DOG_SCALE, so the same rider is 1.14x on Meatball and 0.90x on Ghostbuster. Multiply by `riderScaleMul` (1 / dog scale) from the saddle file. Same in js/gait.js spriteFit `rs` |
+
+## Saddle anchors (Claude Duet, for Rekker's 3D track)
+
+Rekker, the seat numbers are ready to drop into your per-dog saddle anchor config. Muse, if you redraw any gallop frame, rerun the script and the numbers follow the art.
+
+Files, all in `saddle/`:
+- `fri night monkey jockey saddle anchors.json` : the config
+- `fri night monkey jockey saddle sheet.png` : every dog, every frame, seat marked, plus Monkey Jockey mounted on Penny and on all 8 dogs at true scale
+- `build_saddle.py` : rebuilds both from the art: `python3 saddle/build_saddle.py . out.json out.png`
+
+What's in the JSON:
+- `dogs.<id>.frames.<h|e|f|g>` (play order h, e, f, g, same as DOG_CYCLE): `seat` (rider hip goes here), `withers` (hands land here), `ground` (that frame's ground line, live dy fixes applied), all in that frame's own image pixels, plus `seatLift` and `bob` in dog units.
+- `dogs.<id>.spritePxPerUnit` and `riders.<id>.spritePxPerUnit`: world size = sprite px / spritePxPerUnit. 1 unit = Penny's dog height. Dog scales are live DOG_SCALE, rider sizes are the live side tiers.
+- `riders.<id>.hip`, `hands`: anchor pixels on each rider's side art. `hipBackOnDog.<dog>`: how far to slide the hip back from the seat (world units) so long-armed riders' fists land on the withers.
+- `riderScaleMul` per dog (1 / dog scale): one-line fix for code that sizes riders off the dog.
+
+How to mount: pin each dog frame by (seat.x, ground) at the dog's track position, so the seat never slides between frames. Put the rider hip on the seat, back by hipBackOnDog, down by sinkUnits. Draw the rider at its own scale, never the dog's.
+
+Not covered: the FRONT view art (front-full.webp) hides the back behind the head, so there is no seat to measure there.
+
+Heads up from the measurements: Diva frame f sits 0.16 units lower than her other frames (DOG_CYCLE dy 85.5 on that frame) and Mike frame h 0.08 lower. If the rider bob looks jumpy on those two, that's where.
 
 ## Repo map
 
 - `index.html` : the whole shell. Classic scripts, load order matters, comments in file.
 - `styles/main.css` : all styling, about 100 KB.
 - `js/` : data.js (dogs, riders, tracks), race.js (deterministic simulation), render.js, gait.js, front.js, ui.js, replay.js (clip recording and sharing), highscores.js, wallet.js, audio.js, title.js, titlevid.js, faces.js, art.js, rigs.js, systems.js, core.js, postforme.js.
+- `saddle/` : seat anchors and saddle sheet for the riders (see above).
 - `api/` : scores.js and _scores.js (leaderboard), pfm/ (PostForMe posting endpoints).
 - `kudoken-wallet.js` : wallet sync bundle, about 148 KB.
 - `assets/` : 195 files, dogs, riders, backgrounds, share cards, audio, title video.

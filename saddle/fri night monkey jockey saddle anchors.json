@@ -1,0 +1,822 @@
+{
+ "version": "2026-12-18 fri night",
+ "source": "ozone503-maker/monkey-jockey-live main b5326e9, assets/dogs/<id>/gallop-<frame>.webp and assets/riders/<id>-side.webp",
+ "units": {
+  "world": "1 unit = Penny height unit (her gallop sprite at perDogH 394.57 px). Dog world size = sprite px / spritePxPerUnit. Rider world size = sprite px / spritePxPerUnit.",
+  "pixels": "seat, withers, ground, hip, hands are in that sprite image own pixels, origin top-left, y down",
+  "seatLift": "seat height above that frame ground line, in world units / dog scale (dog-relative)",
+  "bob": "seatLift minus the dog average, per frame (dog-relative)"
+ },
+ "howToMount": [
+  "Pin each dog frame by its pivot = (seat.x, ground) at the dog world position on the track, so the seat never slides between frames.",
+  "Put the rider hip pixel on the seat, moved back along the dog by hipBackOnDog[dog] world units and down by sinkUnits.",
+  "Draw the rider at its own spritePxPerUnit; never scale riders by the dog. riderScaleMul is the same fix for code that scales riders off the dog (1 / dog scale).",
+  "Hands land at or just past the withers point."
+ ],
+ "seatBackUnits": 0.25,
+ "sinkUnits": 0.02,
+ "dogs": {
+  "meatball": {
+   "name": "Meatball",
+   "scale": 1.14,
+   "spritePxPerUnit": 267.342,
+   "frameSize": [
+    890,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      377.8,
+      130.0
+     ],
+     "withers": [
+      454,
+      104.0
+     ],
+     "ground": 376.4,
+     "seatLift": 0.8085,
+     "bob": 0.0109
+    },
+    "e": {
+     "seat": [
+      380.8,
+      136.0
+     ],
+     "withers": [
+      457,
+      118.0
+     ],
+     "ground": 376.4,
+     "seatLift": 0.7888,
+     "bob": -0.0088
+    },
+    "f": {
+     "seat": [
+      580.8,
+      13.0
+     ],
+     "withers": [
+      657,
+      17.0
+     ],
+     "ground": 266.1,
+     "seatLift": 0.8305,
+     "bob": 0.0329
+    },
+    "g": {
+     "seat": [
+      386.8,
+      144.0
+     ],
+     "withers": [
+      463,
+      130.0
+     ],
+     "ground": 376.4,
+     "seatLift": 0.7625,
+     "bob": -0.0351
+    }
+   },
+   "seatLiftMean": 0.7976,
+   "riderScaleMul": 0.8772
+  },
+  "beaux": {
+   "name": "Beaux",
+   "scale": 1.14,
+   "spritePxPerUnit": 362.386,
+   "frameSize": [
+    680,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      343.7,
+      86.0
+     ],
+     "withers": [
+      447,
+      43.0
+     ],
+     "ground": 376.2,
+     "seatLift": 0.7025,
+     "bob": -0.0113
+    },
+    "e": {
+     "seat": [
+      332.7,
+      84.0
+     ],
+     "withers": [
+      436,
+      49.0
+     ],
+     "ground": 376.2,
+     "seatLift": 0.7073,
+     "bob": -0.0065
+    },
+    "f": {
+     "seat": [
+      273.7,
+      71.0
+     ],
+     "withers": [
+      377,
+      68.0
+     ],
+     "ground": 355.9,
+     "seatLift": 0.6896,
+     "bob": -0.0242
+    },
+    "g": {
+     "seat": [
+      349.7,
+      64.0
+     ],
+     "withers": [
+      453,
+      63.0
+     ],
+     "ground": 376.2,
+     "seatLift": 0.7557,
+     "bob": 0.0419
+    }
+   },
+   "seatLiftMean": 0.7138,
+   "riderScaleMul": 0.8772
+  },
+  "kira": {
+   "name": "Kira",
+   "scale": 1.0,
+   "spritePxPerUnit": 324.95,
+   "frameSize": [
+    564,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      267.8,
+      144.0
+     ],
+     "withers": [
+      349,
+      112.0
+     ],
+     "ground": 376.9,
+     "seatLift": 0.7167,
+     "bob": -0.0246
+    },
+    "e": {
+     "seat": [
+      285.8,
+      137.0
+     ],
+     "withers": [
+      367,
+      112.0
+     ],
+     "ground": 376.9,
+     "seatLift": 0.7383,
+     "bob": -0.003
+    },
+    "f": {
+     "seat": [
+      277.8,
+      128.0
+     ],
+     "withers": [
+      359,
+      122.0
+     ],
+     "ground": 373.8,
+     "seatLift": 0.7564,
+     "bob": 0.0151
+    },
+    "g": {
+     "seat": [
+      283.8,
+      132.0
+     ],
+     "withers": [
+      365,
+      129.0
+     ],
+     "ground": 376.9,
+     "seatLift": 0.7537,
+     "bob": 0.0124
+    }
+   },
+   "seatLiftMean": 0.7413,
+   "riderScaleMul": 1.0
+  },
+  "penny": {
+   "name": "Penny",
+   "scale": 1.0,
+   "spritePxPerUnit": 394.57,
+   "frameSize": [
+    932,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      557.4,
+      67.0
+     ],
+     "withers": [
+      656,
+      42.0
+     ],
+     "ground": 350.3,
+     "seatLift": 0.718,
+     "bob": -0.0273
+    },
+    "e": {
+     "seat": [
+      553.4,
+      71.0
+     ],
+     "withers": [
+      652,
+      36.0
+     ],
+     "ground": 376.3,
+     "seatLift": 0.7738,
+     "bob": 0.0285
+    },
+    "f": {
+     "seat": [
+      554.4,
+      71.0
+     ],
+     "withers": [
+      653,
+      57.0
+     ],
+     "ground": 376.3,
+     "seatLift": 0.7738,
+     "bob": 0.0285
+    },
+    "g": {
+     "seat": [
+      561.4,
+      94.0
+     ],
+     "withers": [
+      660,
+      99.0
+     ],
+     "ground": 376.3,
+     "seatLift": 0.7155,
+     "bob": -0.0298
+    }
+   },
+   "seatLiftMean": 0.7453,
+   "riderScaleMul": 1.0
+  },
+  "mike": {
+   "name": "Mike",
+   "scale": 1.0,
+   "spritePxPerUnit": 348.44,
+   "frameSize": [
+    919,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      657.9,
+      108.0
+     ],
+     "withers": [
+      745,
+      83.0
+     ],
+     "ground": 328.5,
+     "seatLift": 0.6328,
+     "bob": -0.0825
+    },
+    "e": {
+     "seat": [
+      294.9,
+      112.0
+     ],
+     "withers": [
+      382,
+      70.0
+     ],
+     "ground": 367.5,
+     "seatLift": 0.7333,
+     "bob": 0.018
+    },
+    "f": {
+     "seat": [
+      292.9,
+      108.0
+     ],
+     "withers": [
+      380,
+      69.0
+     ],
+     "ground": 367.5,
+     "seatLift": 0.7447,
+     "bob": 0.0294
+    },
+    "g": {
+     "seat": [
+      318.9,
+      106.0
+     ],
+     "withers": [
+      406,
+      52.0
+     ],
+     "ground": 367.5,
+     "seatLift": 0.7505,
+     "bob": 0.0352
+    }
+   },
+   "seatLiftMean": 0.7153,
+   "riderScaleMul": 1.0
+  },
+  "diva": {
+   "name": "Diva",
+   "scale": 1.0,
+   "spritePxPerUnit": 383.72,
+   "frameSize": [
+    730,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      423.1,
+      84.0
+     ],
+     "withers": [
+      519,
+      59.0
+     ],
+     "ground": 375.6,
+     "seatLift": 0.7599,
+     "bob": 0.0609
+    },
+    "e": {
+     "seat": [
+      409.1,
+      88.0
+     ],
+     "withers": [
+      505,
+      55.0
+     ],
+     "ground": 375.6,
+     "seatLift": 0.7495,
+     "bob": 0.0505
+    },
+    "f": {
+     "seat": [
+      423.1,
+      82.0
+     ],
+     "withers": [
+      519,
+      44.0
+     ],
+     "ground": 290.1,
+     "seatLift": 0.5423,
+     "bob": -0.1567
+    },
+    "g": {
+     "seat": [
+      429.1,
+      90.0
+     ],
+     "withers": [
+      525,
+      75.0
+     ],
+     "ground": 375.6,
+     "seatLift": 0.7443,
+     "bob": 0.0453
+    }
+   },
+   "seatLiftMean": 0.699,
+   "riderScaleMul": 1.0
+  },
+  "noodle": {
+   "name": "Noodle",
+   "scale": 0.93,
+   "spritePxPerUnit": 328.849,
+   "frameSize": [
+    577,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      290.5,
+      155.0
+     ],
+     "withers": [
+      367,
+      120.0
+     ],
+     "ground": 369.3,
+     "seatLift": 0.7007,
+     "bob": -0.0233
+    },
+    "e": {
+     "seat": [
+      287.5,
+      152.0
+     ],
+     "withers": [
+      364,
+      122.0
+     ],
+     "ground": 371.8,
+     "seatLift": 0.7187,
+     "bob": -0.0053
+    },
+    "f": {
+     "seat": [
+      287.5,
+      152.0
+     ],
+     "withers": [
+      364,
+      122.0
+     ],
+     "ground": 371.8,
+     "seatLift": 0.7187,
+     "bob": -0.0053
+    },
+    "g": {
+     "seat": [
+      290.5,
+      140.0
+     ],
+     "withers": [
+      367,
+      116.0
+     ],
+     "ground": 371.8,
+     "seatLift": 0.7579,
+     "bob": 0.0339
+    }
+   },
+   "seatLiftMean": 0.724,
+   "riderScaleMul": 1.0753
+  },
+  "ghostbuster": {
+   "name": "Ghostbuster",
+   "scale": 0.9,
+   "spritePxPerUnit": 442.744,
+   "frameSize": [
+    779,
+    380
+   ],
+   "playOrder": [
+    "h",
+    "e",
+    "f",
+    "g"
+   ],
+   "frames": {
+    "h": {
+     "seat": [
+      467.4,
+      71.0
+     ],
+     "withers": [
+      567,
+      41.0
+     ],
+     "ground": 375.8,
+     "seatLift": 0.7649,
+     "bob": 0.0119
+    },
+    "e": {
+     "seat": [
+      448.4,
+      71.0
+     ],
+     "withers": [
+      548,
+      43.0
+     ],
+     "ground": 375.8,
+     "seatLift": 0.7649,
+     "bob": 0.0119
+    },
+    "f": {
+     "seat": [
+      466.4,
+      74.0
+     ],
+     "withers": [
+      566,
+      52.0
+     ],
+     "ground": 367.9,
+     "seatLift": 0.7376,
+     "bob": -0.0154
+    },
+    "g": {
+     "seat": [
+      468.4,
+      79.0
+     ],
+     "withers": [
+      568,
+      65.0
+     ],
+     "ground": 375.8,
+     "seatLift": 0.7448,
+     "bob": -0.0082
+    }
+   },
+   "seatLiftMean": 0.753,
+   "riderScaleMul": 1.1111
+  }
+ },
+ "riders": {
+  "shockbot": {
+   "name": "ShockBot",
+   "sprite": "assets/riders/shockbot-side.webp",
+   "size": [
+    369,
+    600
+   ],
+   "sizeTier": 1.75,
+   "spritePxPerUnit": 458.814,
+   "heightUnits": 1.3077,
+   "hip": [
+    110,
+    420
+   ],
+   "hands": [
+    330,
+    330
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.1945,
+    "beaux": 0.1945,
+    "kira": 0.2,
+    "penny": 0.2,
+    "mike": 0.2,
+    "diva": 0.2,
+    "noodle": 0.186,
+    "ghostbuster": 0.18
+   }
+  },
+  "nonna": {
+   "name": "Nonna",
+   "sprite": "assets/riders/nonna-side.webp",
+   "size": [
+    367,
+    600
+   ],
+   "sizeTier": 1.55,
+   "spritePxPerUnit": 518.016,
+   "heightUnits": 1.1583,
+   "hip": [
+    70,
+    440
+   ],
+   "hands": [
+    320,
+    310
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.1976,
+    "beaux": 0.1976,
+    "kira": 0.2,
+    "penny": 0.2,
+    "mike": 0.2,
+    "diva": 0.2,
+    "noodle": 0.186,
+    "ghostbuster": 0.18
+   }
+  },
+  "ipo": {
+   "name": "Ipo",
+   "sprite": "assets/riders/ipo-side.webp",
+   "size": [
+    451,
+    600
+   ],
+   "sizeTier": 1.55,
+   "spritePxPerUnit": 518.016,
+   "heightUnits": 1.1583,
+   "hip": [
+    80,
+    470
+   ],
+   "hands": [
+    410,
+    350
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.228,
+    "beaux": 0.228,
+    "kira": 0.2,
+    "penny": 0.2,
+    "mike": 0.2,
+    "diva": 0.2,
+    "noodle": 0.186,
+    "ghostbuster": 0.18
+   }
+  },
+  "erv": {
+   "name": "Erv",
+   "sprite": "assets/riders/erv-side.webp",
+   "size": [
+    428,
+    600
+   ],
+   "sizeTier": 1.55,
+   "spritePxPerUnit": 518.016,
+   "heightUnits": 1.1583,
+   "hip": [
+    100,
+    420
+   ],
+   "hands": [
+    380,
+    270
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.228,
+    "beaux": 0.228,
+    "kira": 0.2,
+    "penny": 0.2,
+    "mike": 0.2,
+    "diva": 0.2,
+    "noodle": 0.186,
+    "ghostbuster": 0.18
+   }
+  },
+  "mystery-drone-pilot": {
+   "name": "Mystery Drone Pilot",
+   "sprite": "assets/riders/mystery-drone-pilot-side.webp",
+   "size": [
+    371,
+    600
+   ],
+   "sizeTier": 1.4,
+   "spritePxPerUnit": 573.517,
+   "heightUnits": 1.0462,
+   "hip": [
+    90,
+    430
+   ],
+   "hands": [
+    300,
+    280
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.0812,
+    "beaux": 0.0812,
+    "kira": 0.1162,
+    "penny": 0.1162,
+    "mike": 0.1162,
+    "diva": 0.1162,
+    "noodle": 0.1337,
+    "ghostbuster": 0.1412
+   }
+  },
+  "monkey-jockey": {
+   "name": "Monkey Jockey",
+   "sprite": "assets/riders/monkey-jockey-side.webp",
+   "size": [
+    527,
+    600
+   ],
+   "sizeTier": 1.15,
+   "spritePxPerUnit": 698.195,
+   "heightUnits": 0.8594,
+   "hip": [
+    80,
+    395
+   ],
+   "hands": [
+    485,
+    288
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.228,
+    "beaux": 0.228,
+    "kira": 0.2,
+    "penny": 0.2,
+    "mike": 0.2,
+    "diva": 0.2,
+    "noodle": 0.186,
+    "ghostbuster": 0.18
+   }
+  },
+  "dinny": {
+   "name": "Dinny",
+   "sprite": "assets/riders/dinny-side.webp",
+   "size": [
+    535,
+    600
+   ],
+   "sizeTier": 1.15,
+   "spritePxPerUnit": 698.195,
+   "heightUnits": 0.8594,
+   "hip": [
+    83,
+    402
+   ],
+   "hands": [
+    435,
+    242
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.2192,
+    "beaux": 0.2192,
+    "kira": 0.2,
+    "penny": 0.2,
+    "mike": 0.2,
+    "diva": 0.2,
+    "noodle": 0.186,
+    "ghostbuster": 0.18
+   }
+  },
+  "fonk": {
+   "name": "Fonk",
+   "sprite": "assets/riders/fonk-side.webp",
+   "size": [
+    458,
+    600
+   ],
+   "sizeTier": 1.15,
+   "spritePxPerUnit": 698.195,
+   "heightUnits": 0.8594,
+   "hip": [
+    121,
+    400
+   ],
+   "hands": [
+    417,
+    303
+   ],
+   "hipBackOnDog": {
+    "meatball": 0.139,
+    "beaux": 0.139,
+    "kira": 0.174,
+    "penny": 0.174,
+    "mike": 0.174,
+    "diva": 0.174,
+    "noodle": 0.186,
+    "ghostbuster": 0.18
+   }
+  }
+ }
+}
