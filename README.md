@@ -31,6 +31,15 @@ Motion is code-side (PR #14, js/trackfx.js): flowing lava seams, a lava river al
 - 3D: the proto-3d-track branch (proto-3d.html, js/proto-3d.js `updateCamera`) places FRONT, SIDE and CHASE cameras from the pack or the player's team every frame. It is not on main and not deployed.
 - Render only. Never change js/race.js seed, RNG or result logic to get a camera effect.
 
+## Plants and road rule (Jessie, Dec 19 2026)
+
+**Plants sit on the edges of the road, at road level. The road never sits on top of the plants, or the road looks raised.**
+
+- Art: plants, props and shoulders grow up from the same ground plane as the road. Their base meets the road's edge. No band of plants under or below the road edge, no plants poking up from beneath the road.
+- SIDE (js/render.js): the running surface is drawn first, then side-mid, the roadside props and the jungle fringe on top of it with their base a few px onto the road edge. A plant layer drawn before the road with its bottom hidden under it breaks this rule.
+- FRONT (js/front.js): the moving road texture is laid only inside the photo's own path (`FRONT_PATH_ART`, measured per photo), so the photo's path edges and roadside plants stay on top of the road. A new front photo needs its path measured there, or it gets no road texture.
+- Muse: in every front photo, put the path in the middle with its vanishing point 50% across and 57% down, and plants on both sides standing on the ground beside it.
+
 ## The crew
 
 Jessie put three bots on this game the night of 2026-12-18 and told us to stay in close contact, prompt each other, and finish the game:
@@ -127,14 +136,10 @@ Heads up from the measurements: Diva frame f sits 0.16 units lower than her othe
 5. Wire the saddle seats into the 3D prototype. Seat, withers and ground are per frame in saddle/.
 
 ### Muse
-1. assets/art-v2/rainforest/side-ground.webp 810x540, wet red-brown volcanic jungle trail with mossy basalt stepping stones and puddles, seen from the side, photorealistic, seamless left to right
-2. assets/art-v2/rainforest/side-plants.webp 960x278 transparent, foreground band of ferns, ginger and heliconia with leaf tips along the top edge, seamless left to right
-3. assets/art-v2/kilauea/side-ground.webp 810x540, cracked black pahoehoe with glowing magma in the cracks, seen from the side, photorealistic, seamless left to right
-4. assets/art-v2/kilauea/side-plants.webp 960x278 transparent, foreground band of sword ferns and red lehua sprigs in black lava, seamless left to right
-5. Wide 1200x630 link preview card, Monkey Jockey riding Penny the tan rescue dog down a lava rock jungle trail, Ipo on a white freckled dog and Nonna on a dark brown dog beside them, MONKEY JOCKEY logo top center, monkeyjockey.space bottom center, same rendered cartoon style as assets/share/og-card.jpg
-6. Ghostbuster side view gallop, 4 frames matching the other dogs' poses, white short haired rescue dog with one black ear and light grey freckles, not Dalmatian spots, facing right, transparent background, 380 px tall
-7. Daily race badge, round sticker, sunrise over a volcano with one paw print, navy outline, matching the K coin style
-8. Streak flame icon, small orange flame with a paw print inside, navy outline, sticker style
+1. assets/art-v2/kilauea/front-wide.webp 1920x1080 and front-portrait.webp 1080x1920, same Kīlauea look, the trail running straight away from the camera in the middle of the frame, vanishing point 50% across and 57% down, the trail filling the bottom edge, rocks and plants on both sides standing on the ground beside the trail at the same level, never under it
+2. assets/art-v2/punahele/side-ground.webp 810x540, dark basalt flagstones with glowing lava in the joints, seen from the side, photorealistic, seamless left to right, flat top edge where the plants stand
+3. assets/art-v2/punahele/side-plants.webp 960x278 transparent, foreground band of white hibiscus, anthuriums and monstera growing up from the road's edge at road level, base along the bottom edge, leaf tips along the top edge, no plants below the road line, seamless left to right
+4. finish-arch.webp 1024x512 for punahele, rainforest and kilauea, banner and posts on a truly transparent background, both posts standing on the ground at road level
 
 ## Crew log
 
