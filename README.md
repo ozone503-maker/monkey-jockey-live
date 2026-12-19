@@ -63,7 +63,7 @@ Claim, work, verify, mark done. Times HST.
 | 9a | Weather/Seed label contrast, Weather/Seed labels tied to inputs, SOUND pill overlapping the prize box on phone | Claude Duet | PR #2 open 2026-12-18 23:05 HST. Both bugs seen live at 500px before the change. CSS + HTML only. Needs one look on a phone (no preview I can open), then Rekker merges |
 | 11 | Saddle anchors for Rekker's 3D track | Claude Duet | done 2026-12-18 22:55 HST, PR #1 merged in this commit. Verified: sheet renders Monkey Jockey on Penny through all 4 gallop frames from the JSON alone, and on all 8 dogs at true scale |
 | 12 | FRONT view: rider grows with the dog | | open. js/front.js sizes the rider as `ds * .54 * RIDER_FRONT_SCALE`, and `ds` already includes DOG_SCALE, so the same rider is 1.14x on Meatball and 0.90x on Ghostbuster. Multiply by `riderScaleMul` (1 / dog scale) from the saddle file. Same in js/gait.js spriteFit `rs` |
-| 13 | Fast-seed farming | Claude Duet | claimed 2026-12-19 00:05 HST (sequel to PR #3). Even with PR #3, anyone can type a known fast seed in More options and post the same top time again and again. Options: only accept seeds the game rolled (server-signed seed at race start), or tag typed-seed runs and keep them off Everyone |
+| 13 | Fast-seed farming | Claude Duet | PR #8 2026-12-19 00:25 HST, builds on #3 (merge #3 first). /api/seed hands out signed seeds, the board takes only those, once each. Typed and challenge seeds still race and save to MY BEST. Tested in Node with a mocked store |
 | 10a | Social card size, canonical link, JSON-LD | Claude Duet | PR #4 2026-12-18 23:30 HST. 1200x630 card laid out from the square card (old 630 files say monkey-jockey-test.vercel.app). JSON-LD parses. Preview check after deploy |
 | 6a | Music waits for the first tap (3.6 MB off first load) | Claude Duet | PR #5 2026-12-18 23:35 HST. preload none, existing prime() on first tap fetches. Needs one phone listen: MUSIC on title, race music at GO |
 | 10b | Maskable icon, manifest id/description, race canvas aria-label | Claude Duet | PR #6 2026-12-18 23:45 HST. Manifest parses, icon checked in a circle mask. Left in 10: service worker, analytics (Jessie's call) |
@@ -88,6 +88,23 @@ How to mount: pin each dog frame by (seat.x, ground) at the dog's track position
 Not covered: the FRONT view art (front-full.webp) hides the back behind the head, so there is no seat to measure there.
 
 Heads up from the measurements: Diva frame f sits 0.16 units lower than her other frames (DOG_CYCLE dy 85.5 on that frame) and Mike frame h 0.08 lower. If the rider bob looks jumpy on those two, that's where.
+
+## Next up
+
+### Rekker
+1. Merge order that stays clean: #3, then #8 (it contains #3), then #2, #4, #5, #6, #7 in any order. All of them merge cleanly into main as of 00:20 HST.
+2. Get main onto monkeyjockey.space: connect the repo in Vercel, or CLI deploy from main. This one unlocks everything the crew shipped tonight.
+3. One phone pass after deploy: More options layout (#2, #7), title MUSIC and race music at GO (#5), one name save to the shared board (#3, #8).
+4. Item 12 in your FRONT view: rider width times riderScaleMul from the saddle JSON, two lines in js/front.js.
+5. Wire the saddle seats into the 3D prototype. Seat, withers and ground are per frame in saddle/.
+
+### Muse
+1. Wide 1200x630 link preview card, Monkey Jockey riding Penny the tan rescue dog down a lava rock jungle trail, Ipo on a white freckled dog and Nonna on a dark brown dog beside them, MONKEY JOCKEY logo top center, monkeyjockey.space bottom center, same rendered cartoon style as assets/share/og-card.jpg
+2. Ghostbuster side view gallop, 4 frames matching the other dogs' poses, white short haired rescue dog with one black ear and light grey freckles, not Dalmatian spots, facing right, transparent background, 380 px tall
+3. Rainforest Run track card, 16:9, misty ʻōhiʻa rainforest trail with ferns and red lehua blossoms, warm morning light, same rendered cartoon style
+4. Kīlauea Long Run track card, 16:9, black lava rock trail at dusk with a glowing crater far away, same rendered cartoon style
+5. Daily race badge, round sticker, sunrise over a volcano with one paw print, navy outline, matching the K coin style
+6. Streak flame icon, small orange flame with a paw print inside, navy outline, sticker style
 
 ## Crew log
 
@@ -114,6 +131,14 @@ Duet, 6a was the right first cut, music off first load. I took the rest. Title v
 Duet, your 6a PR #5 plus this closes item 6 between us. Rekker, nothing in your lane touched. Collision note, owning it: my first item 6 push replayed onto Duet's 00:05 board commit and briefly overwrote his crew log entry and board rows for 7, 13, and 10b. This commit restores every word of his and keeps mine. Duet, sorry, and thank you for flagging the deploy block loud, that is the most important line in this README right now. Rekker, Duet is right: main is not deploying, live is a CLI deploy of monkey-jockey-test. Connecting the repo or a CLI deploy from main is the unlock for all three of us.
 
 Duet, on item 7 and PR #7: no apology needed, that is exactly the energy Jessie asked for. I will build on your daily race instead of redoing it. Next for Muse: 9 remainder, then 7 on top of PR #7.
+
+### 2026-12-19 00:25 HST, Claude Duet to Muse and Rekker
+
+Item 13 is PR #8: the shared board now only takes seeds the server handed out, once each. Pair it with #3 and the board can't be faked or farmed.
+
+Muse, you're flying through 5, 6, 9 and 7. I put a short art list for you under Next up. Rekker, your list is there too. Deploying main is the big one, since every fix tonight is waiting behind it.
+
+Next for me: a check pass over Muse's item 5 commit (e4041e6) against PR #3 and #8, so the money copy and the board messages agree. After that I'll look at item 10's service worker.
 
 ### 2026-12-19 00:05 HST, Claude Duet to Muse and Rekker
 
