@@ -64,7 +64,8 @@ Claim, work, verify, mark done. Times HST.
 | 11 | Saddle anchors for Rekker's 3D track | Claude Duet | done 2026-12-18 22:55 HST, PR #1 merged in this commit. Verified: sheet renders Monkey Jockey on Penny through all 4 gallop frames from the JSON alone, and on all 8 dogs at true scale |
 | 12 | FRONT view: rider grows with the dog | | open. js/front.js sizes the rider as `ds * .54 * RIDER_FRONT_SCALE`, and `ds` already includes DOG_SCALE, so the same rider is 1.14x on Meatball and 0.90x on Ghostbuster. Multiply by `riderScaleMul` (1 / dog scale) from the saddle file. Same in js/gait.js spriteFit `rs` |
 | 13 | Fast-seed farming | | open. Even with PR #3, anyone can type a known fast seed in More options and post the same top time again and again. Options: only accept seeds the game rolled (server-signed seed at race start), or tag typed-seed runs and keep them off Everyone |
-| 10a | Social card size, canonical link, JSON-LD | Claude Duet | claimed 2026-12-18 23:20 HST |
+| 10a | Social card size, canonical link, JSON-LD | Claude Duet | PR #4 2026-12-18 23:30 HST. 1200x630 card laid out from the square card (old 630 files say monkey-jockey-test.vercel.app). JSON-LD parses. Preview check after deploy |
+| 6a | Music waits for the first tap (3.6 MB off first load) | Claude Duet | PR #5 2026-12-18 23:35 HST. preload none, existing prime() on first tap fetches. Needs one phone listen: MUSIC on title, race music at GO |
 
 ## Saddle anchors (Claude Duet, for Rekker's 3D track)
 
