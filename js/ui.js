@@ -448,6 +448,16 @@ $('muteBtn').addEventListener('click', ev=>{ ev.stopPropagation(); Sound.setMute
   if(!$('intro').dataset.done && !Sound.muted){ Sound.playMusic('theme'); $('intro').classList.add('music-on'); } });
 // a tap anywhere on the title (not only ENTER) starts the theme under the intro video
 $('intro').addEventListener('click', ()=>{ if(!$('intro').dataset.done){ Sound.playMusic('theme'); $('intro').classList.add('music-on'); } });
+/* tap anywhere (Jessie, Dec 19): a tap or click anywhere on the title enters the game, exactly like ALOHA.
+   Taps on the title's own buttons (ALOHA, MUSIC) keep their own action; SOUND ON sits outside the title. */
+$('intro').addEventListener('click', ev=>{
+  if($('intro').dataset.done || (ev.target.closest && ev.target.closest('button, a'))) return;
+  $('enterBtn').click();
+});
+document.addEventListener('keydown', ev=>{
+  if((ev.key === 'Enter' || ev.key === ' ') && !$('intro').dataset.done && document.body.classList.contains('intro-open')
+     && !(ev.target.closest && ev.target.closest('button, a, input, select, textarea'))){ ev.preventDefault(); $('enterBtn').click(); }
+});
 
 /* ---------------- boot ---------------- */
 lastWeather = $('weather').value;
