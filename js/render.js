@@ -18,6 +18,24 @@ const BG_SRC = {
 };
 const BG = Object.fromEntries(Object.entries(BG_SRC).map(([k,src])=>{ const im=new Image(); im.decoding='async'; im.src=src; return [k,im]; }));
 const bgOK = im => !!(im && im.complete && im.naturalWidth);
+/* three tracks (Dec 19 2026): each track can bring its own copy of these six files in assets/bg/<track.art>/.
+   The new images replace the current ones only once they have loaded, so a missing file just keeps the
+   Punahēle art (no flash, no broken frame). Render only. */
+const BG_HOME = {...BG};
+let BG_TRACK = 'punahele';
+function useTrackArt(id){
+  if(id === BG_TRACK) return;
+  BG_TRACK = id;
+  const t = typeof trackBy !== 'undefined' && trackBy[id];
+  for(const k in BG_SRC){
+    if(!t || !t.art){ BG[k] = BG_HOME[k]; continue; }
+    BG[k] = BG_HOME[k];
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => { if(BG_TRACK === id){ BG[k] = im; if(k === 'frontRoad' || k.startsWith('front')) FRONT_ROAD = null; } };
+    im.src = 'assets/bg/' + t.art + '/' + BG_SRC[k].split('/').pop();
+  }
+  FRONT_ROAD = null;
+}
 /* Horizontal tile of `im` at height th from y; off = scroll in CSS px. Tile x snapped to
    device pixels and drawn 1 device px wide so joins never show a hairline. */
 function bgTile(im, y, th, off, w, gap=0, R0=0){

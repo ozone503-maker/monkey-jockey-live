@@ -72,6 +72,7 @@ async function hsPost(entry){
 function hsOnFinish(){
   const me = sim.finishOrder.find(r => r.entrantId === PLAYER_ID);
   if(!me || !(me.finish > 0)) return;
+  if(sim.track && sim.track.id !== 'punahele') return;   // three tracks: boards are Punahēle only until each track gets its own board
   HS_PENDING = {dog: me.dog.id, rider: me.rider.id, time: Math.round(me.finish * 1000) / 1000};
   /* crew fix 2026-12-18 (item 4): MY BEST used to save only if the player typed a name and
      tapped SAVE, so most finishes never landed. Save the local best the moment the race

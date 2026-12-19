@@ -231,10 +231,35 @@ function bindTeamSelect(){
   window.addEventListener('resize', ()=>{ if(pickStep < 2) setPickStep(pickStep); });
 }
 
+/* ---------------- track picker (Dec 19 2026, three tracks) ----------------
+   Built from TRACKS: open tracks are buttons, locked ones are dimmed with their unlock date
+   and days to go. Each tile shows the track card (assets/bg/<id>/card.webp) once it exists. */
+let selectedTrack = 'punahele';
+function trackDaysLeft(t){ return Math.max(1, Math.ceil((Date.parse(t.unlockAt) - Date.now()) / 86400e3)); }
+function renderTrackPicker(){
+  const box = $('trackPicker'); if(!box) return;
+  if(!TRACKS.some(t => t.id === selectedTrack && !t.locked)) selectedTrack = TRACKS[0].id;
+  box.innerHTML = TRACKS.map(t => {
+    const on = t.id === selectedTrack, sub = t.locked
+      ? `${t.distance} m, opens ${t.unlock}, ${trackDaysLeft(t)} day${trackDaysLeft(t) === 1 ? '' : 's'} to go`
+      : `${t.distance} m${on ? ', selected' : ''}`;
+    return `<button type="button" class="pk-trk${on ? ' on' : ''}${t.locked ? ' locked' : ''}" data-track="${t.id}"
+      ${t.locked ? 'aria-disabled="true"' : `aria-pressed="${on}"`} style="--card:url('${t.card}')">
+      <b>${t.locked ? '🔒 ' : ''}${t.name}</b><small>${sub}</small></button>`;
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-track]'); if(!b || running) return;
+  const t = trackBy[b.dataset.track]; if(!t) return;
+  if(t.locked){ if(typeof shareToast === 'function') shareToast(`${t.name} opens ${t.unlock}.`); return; }
+  selectedTrack = t.id; renderTrackPicker(); refreshPreview();
+});
+
 function refreshPreview(){
   if(running) return;                       // never disturb a race in progress
   raceEntries = buildField(seed($('seed').value));
-  sim = makeRace(lastSeed,'punahele',$('weather').value,raceEntries);
+  useTrackArt(selectedTrack);
+  sim = makeRace(lastSeed,selectedTrack,$('weather').value,raceEntries);
   draw();
 }
 
@@ -316,10 +341,11 @@ function start(replay=false){
   reelStop();
   Sound.raceStart();
   window.scrollTo(0,0);                         // the race view starts at the top on every screen size
-  lastSeed=s; lastTrack='punahele';
+  lastSeed=s; if(!replay) lastTrack=selectedTrack;   // a replay keeps the track it ran on
   $('seed').value=s;
   $('seedView').textContent='SEED '+s;
-  sim=makeRace(s,'punahele',lastWeather,lastEntries);
+  useTrackArt(lastTrack);
+  sim=makeRace(s,lastTrack,lastWeather,lastEntries);
   $('weatherView').textContent=WEATHER[sim.weather.current].label;
   $('eventView').textContent=""; $('eventView').hidden=true;
   $('sysLog').textContent="Racing…";
@@ -376,7 +402,7 @@ if(window.visualViewport) visualViewport.addEventListener('resize', onViewResize
 
 // Prevent selecting locked tracks
 document.querySelectorAll('.track-card.locked').forEach(card=>{
-  card.addEventListener('click',()=>alert(`${card.querySelector('h3').textContent} unlocks ${card.dataset.id==='rainforest'?'January 1, 2027':'February 14, 2027'}`));
+  card.addEventListener('click',()=>alert(`${card.querySelector('h3').textContent} unlocks ${(trackBy[card.dataset.id]||{}).unlock||'soon'}`));
 });
 
 /* ---------------- sound ---------------- */
@@ -406,5 +432,6 @@ bindTeamSelect();
 renderTeamSelect();
 titleStart();
 raceEntries = buildField(seed($('seed').value));
-sim=makeRace(lastSeed,'punahele',lastWeather,raceEntries);
+renderTrackPicker();
+sim=makeRace(lastSeed,selectedTrack,lastWeather,raceEntries);
 draw();

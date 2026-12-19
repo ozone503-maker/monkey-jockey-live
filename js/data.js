@@ -47,11 +47,20 @@ const DEFAULT_ENTRIES = [
 ];
 let raceEntries = DEFAULT_ENTRIES.map(e=>({...e}));
 
+/* TRACKS (Dec 19 2026, three tracks, README "Three tracks"): one list drives the race, the picker and the art.
+   unlockAt is midnight Hawaiʻi time. art = folder under assets/bg/ for that track's backgrounds and card
+   (null = the original assets/bg/ files). A track with missing art races on Punahēle's art until it lands.
+   ?tracks=all in the URL opens every track on this device for art previews; scores stay Punahēle only. */
 const TRACKS = [
-  {id:"punahele",name:"Punahēle Sprint",distance:900,speedWeight:1.0,burstWeight:1.05,staminaWeight:0.95,focusWeight:1.0,eventRate:0.8,locked:false},
-  {id:"rainforest",name:"Rainforest Run",distance:1400,speedWeight:1.0,burstWeight:0.95,staminaWeight:1.08,focusWeight:1.02,eventRate:1.0,locked:true,unlock:"January 1, 2027"},
-  {id:"kilauea",name:"Kīlauea Long Run",distance:2100,speedWeight:0.96,burstWeight:0.85,staminaWeight:1.18,focusWeight:1.04,eventRate:1.15,locked:true,unlock:"February 14, 2027"}
+  {id:"punahele",name:"Punahēle Sprint",distance:900,speedWeight:1.0,burstWeight:1.05,staminaWeight:0.95,focusWeight:1.0,eventRate:0.8,
+   unlockAt:null,unlock:null,art:null,card:"assets/bg/punahele/card.webp",look:"Dark wet asphalt through sunlit jungle"},
+  {id:"rainforest",name:"Rainforest Run",distance:1400,speedWeight:1.0,burstWeight:0.95,staminaWeight:1.08,focusWeight:1.02,eventRate:1.0,
+   unlockAt:"2027-01-01T00:00:00-10:00",unlock:"January 1, 2027",art:"rainforest",card:"assets/bg/rainforest/card.webp",look:"Misty ʻōhiʻa rainforest trail"},
+  {id:"kilauea",name:"Kīlauea Long Run",distance:2100,speedWeight:0.96,burstWeight:0.85,staminaWeight:1.18,focusWeight:1.04,eventRate:1.15,
+   unlockAt:"2027-02-14T00:00:00-10:00",unlock:"February 14, 2027",art:"kilauea",card:"assets/bg/kilauea/card.webp",look:"Black basalt with glowing lava seams"}
 ];
+const TRACK_PREVIEW = typeof location !== 'undefined' && /[?&]tracks=all\b/.test(location.search);
+TRACKS.forEach(t => { t.locked = !TRACK_PREVIEW && !!t.unlockAt && Date.now() < Date.parse(t.unlockAt); });
 
 const WEATHER = {
   "sunny-day":  {id:"sunny-day",  label:"SUNNY DAY",  traction:1.00, visibility:1.00, focusMod:0,   balanceMod:0,   eventBoost:1.0},
@@ -79,5 +88,6 @@ const RIDER_PERSONALITIES = {
   "shockbot":{base:"cool",states:["cool","dialed-in","full-voltage"],triggers:{lead:"dialed-in",final:"full-voltage"}}   // same trigger keys as the old slot -> identical mood timing
 };
 
+const trackBy = Object.fromEntries(TRACKS.map(x=>[x.id,x]));
 const dogBy = Object.fromEntries(DOGS.map(x=>[x.id,x]));
 const riderBy = Object.fromEntries(RIDERS.map(x=>[x.id,x]));
