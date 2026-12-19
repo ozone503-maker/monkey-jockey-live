@@ -53,14 +53,16 @@ let raceEntries = DEFAULT_ENTRIES.map(e=>({...e}));
    ?tracks=all in the URL opens every track on this device for art previews; scores stay Punahēle only. */
 const TRACKS = [
   {id:"punahele",name:"Punahēle Sprint",distance:900,speedWeight:1.0,burstWeight:1.05,staminaWeight:0.95,focusWeight:1.0,eventRate:0.8,
-   unlockAt:null,unlock:null,art:null,card:"assets/bg/punahele/card.webp",look:"Dark wet asphalt through sunlit jungle"},
+   unlockAt:null,unlock:null,artLock:false,art:"punahele",card:"assets/art-v2/punahele/track-card.webp",look:"Basalt flagstones with lava glowing in the joints, no palms"},
   {id:"rainforest",name:"Rainforest Run",distance:1400,speedWeight:1.0,burstWeight:0.95,staminaWeight:1.08,focusWeight:1.02,eventRate:1.0,
-   unlockAt:"2027-01-01T00:00:00-10:00",unlock:"January 1, 2027",art:"rainforest",card:"assets/bg/rainforest/card.webp",look:"Misty ʻōhiʻa rainforest trail"},
+   unlockAt:null,unlock:null,artLock:true,art:"rainforest",card:"assets/art-v2/rainforest/track-card.webp",look:"Wet Puna rainforest, palms welcome"},
   {id:"kilauea",name:"Kīlauea Long Run",distance:2100,speedWeight:0.96,burstWeight:0.85,staminaWeight:1.18,focusWeight:1.04,eventRate:1.15,
-   unlockAt:"2027-02-14T00:00:00-10:00",unlock:"February 14, 2027",art:"kilauea",card:"assets/bg/kilauea/card.webp",look:"Black basalt with glowing lava seams"}
+   unlockAt:null,unlock:null,artLock:true,art:"kilauea",card:"assets/art-v2/kilauea/track-card.webp",look:"Black lava field with glowing magma fissures"}
 ];
 const TRACK_PREVIEW = typeof location !== 'undefined' && /[?&]tracks=all\b/.test(location.search);
-TRACKS.forEach(t => { t.locked = !TRACK_PREVIEW && !!t.unlockAt && Date.now() < Date.parse(t.unlockAt); });
+/* A track opens when its art is in (Jessie, Dec 18): artLock tracks stay locked until ui.js finds
+   assets/art-v2/<id>/front-wide.webp and side-far.webp. An unlockAt date, if set, also has to pass. */
+TRACKS.forEach(t => { t.locked = !TRACK_PREVIEW && (!!t.artLock || (!!t.unlockAt && Date.now() < Date.parse(t.unlockAt))); });
 
 const WEATHER = {
   "sunny-day":  {id:"sunny-day",  label:"SUNNY DAY",  traction:1.00, visibility:1.00, focusMod:0,   balanceMod:0,   eventBoost:1.0},

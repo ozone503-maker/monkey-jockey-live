@@ -18,21 +18,22 @@ const BG_SRC = {
 };
 const BG = Object.fromEntries(Object.entries(BG_SRC).map(([k,src])=>{ const im=new Image(); im.decoding='async'; im.src=src; return [k,im]; }));
 const bgOK = im => !!(im && im.complete && im.naturalWidth);
-/* three tracks (Dec 19 2026): each track can bring its own copy of these six files in assets/bg/<track.art>/.
-   The new images replace the current ones only once they have loaded, so a missing file just keeps the
-   Punahēle art (no flash, no broken frame). Render only. */
+/* three tracks (Dec 2026): each track brings its art in assets/art-v2/<track.art>/ (Rekker's art order).
+   Layers map to his file names below; a layer with no file there, or one that hasn't loaded, keeps the
+   current assets/bg art (no flash, no broken frame). Layers draw by height, so his HD sizes just work. Render only. */
+const BG_V2 = { sideFar:'side-far.webp', sidePlants:'side-mid.webp', frontWide:'front-wide.webp', frontPortrait:'front-portrait.webp' };
 const BG_HOME = {...BG};
-let BG_TRACK = 'punahele';
+let BG_TRACK = '';   // empty so the first call also loads Punahēle's art-v2 upgrade when it lands
 function useTrackArt(id){
   if(id === BG_TRACK) return;
   BG_TRACK = id;
   const t = typeof trackBy !== 'undefined' && trackBy[id];
   for(const k in BG_SRC){
-    if(!t || !t.art){ BG[k] = BG_HOME[k]; continue; }
     BG[k] = BG_HOME[k];
+    if(!t || !t.art || !BG_V2[k]) continue;
     const im = new Image(); im.decoding = 'async';
     im.onload = () => { if(BG_TRACK === id){ BG[k] = im; if(k === 'frontRoad' || k.startsWith('front')) FRONT_ROAD = null; } };
-    im.src = 'assets/bg/' + t.art + '/' + BG_SRC[k].split('/').pop();
+    im.src = 'assets/art-v2/' + t.art + '/' + BG_V2[k];
   }
   FRONT_ROAD = null;
 }

@@ -236,12 +236,26 @@ function bindTeamSelect(){
    and days to go. Each tile shows the track card (assets/bg/<id>/card.webp) once it exists. */
 let selectedTrack = 'punahele';
 function trackDaysLeft(t){ return Math.max(1, Math.ceil((Date.parse(t.unlockAt) - Date.now()) / 86400e3)); }
+function trackLockText(t){
+  if(t.unlockAt && Date.now() < Date.parse(t.unlockAt)) return `opens ${t.unlock}, ${trackDaysLeft(t)} day${trackDaysLeft(t) === 1 ? '' : 's'} to go`;
+  return 'art coming soon';
+}
+/* art lock: a track opens on this device once its two main backdrops load from assets/art-v2/<id>/ */
+TRACKS.filter(t => t.locked && t.artLock).forEach(t => {
+  let left = 2;
+  ['front-wide.webp', 'side-far.webp'].forEach(f => {
+    const im = new Image();
+    im.onload = () => { if(--left) return; t.artLock = false;
+      t.locked = !!t.unlockAt && Date.now() < Date.parse(t.unlockAt); renderTrackPicker(); };
+    im.src = `assets/art-v2/${t.art}/${f}`;
+  });
+});
 function renderTrackPicker(){
   const box = $('trackPicker'); if(!box) return;
   if(!TRACKS.some(t => t.id === selectedTrack && !t.locked)) selectedTrack = TRACKS[0].id;
   box.innerHTML = TRACKS.map(t => {
     const on = t.id === selectedTrack, sub = t.locked
-      ? `${t.distance} m, opens ${t.unlock}, ${trackDaysLeft(t)} day${trackDaysLeft(t) === 1 ? '' : 's'} to go`
+      ? `${t.distance} m, ${trackLockText(t)}`
       : `${t.distance} m${on ? ', selected' : ''}`;
     return `<button type="button" class="pk-trk${on ? ' on' : ''}${t.locked ? ' locked' : ''}" data-track="${t.id}"
       ${t.locked ? 'aria-disabled="true"' : `aria-pressed="${on}"`} style="--card:url('${t.card}')">
@@ -251,7 +265,7 @@ function renderTrackPicker(){
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-track]'); if(!b || running) return;
   const t = trackBy[b.dataset.track]; if(!t) return;
-  if(t.locked){ if(typeof shareToast === 'function') shareToast(`${t.name} opens ${t.unlock}.`); return; }
+  if(t.locked){ if(typeof shareToast === 'function') shareToast(`${t.name}: ${trackLockText(t)}.`); return; }
   selectedTrack = t.id; renderTrackPicker(); refreshPreview();
 });
 
@@ -402,7 +416,7 @@ if(window.visualViewport) visualViewport.addEventListener('resize', onViewResize
 
 // Prevent selecting locked tracks
 document.querySelectorAll('.track-card.locked').forEach(card=>{
-  card.addEventListener('click',()=>alert(`${card.querySelector('h3').textContent} unlocks ${(trackBy[card.dataset.id]||{}).unlock||'soon'}`));
+  card.addEventListener('click',()=>alert(`${card.querySelector('h3').textContent}: ${trackBy[card.dataset.id] ? trackLockText(trackBy[card.dataset.id]) : 'coming soon'}`));
 });
 
 /* ---------------- sound ---------------- */
