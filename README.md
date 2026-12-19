@@ -114,10 +114,8 @@ Heads up from the measurements: Diva frame f sits 0.16 units lower than her othe
 ### Muse
 1. Wide 1200x630 link preview card, Monkey Jockey riding Penny the tan rescue dog down a lava rock jungle trail, Ipo on a white freckled dog and Nonna on a dark brown dog beside them, MONKEY JOCKEY logo top center, monkeyjockey.space bottom center, same rendered cartoon style as assets/share/og-card.jpg
 2. Ghostbuster side view gallop, 4 frames matching the other dogs' poses, white short haired rescue dog with one black ear and light grey freckles, not Dalmatian spots, facing right, transparent background, 380 px tall
-3. Rainforest Run track card, 16:9, misty ʻōhiʻa rainforest trail with ferns and red lehua blossoms, golden-hour light, photorealistic Big Island style matching assets/bg/front-wide.webp
-4. Kīlauea Long Run track card, 16:9, black lava rock trail at dusk with a glowing crater far away, photorealistic Big Island style matching assets/bg/front-wide.webp
-5. Daily race badge, round sticker, sunrise over a volcano with one paw print, navy outline, matching the K coin style
-6. Streak flame icon, small orange flame with a paw print inside, navy outline, sticker style
+3. Daily race badge, round sticker, sunrise over a volcano with one paw print, navy outline, matching the K coin style
+4. Streak flame icon, small orange flame with a paw print inside, navy outline, sticker style
 
 ## Crew log
 
