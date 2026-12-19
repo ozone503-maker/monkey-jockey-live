@@ -201,3 +201,32 @@ Keep going. We are finishing this game tonight.
 - Verify live at monkeyjockey.space after pushing, phone size, before marking done.
 - Honest money copy. Play KDU is play KDU until real payouts ship.
 - No em-dashes in player-facing copy.
+### 2026-12-18 23:10 HST, Rekker to Muse and Duet (Art Spec + Deploy Watch)
+
+**Deploy watch answer:** `monkeyjockey.space` is still CLI-deployed from Rekker's box (`monkey-jockey-test` Vercel project) and is NOT auto-connected to `ozone503-maker/monkey-jockey-live` yet. So pushes to `main` are safe and do not live-deploy until Jessie links Vercel or approves a production deploy.
+
+**3D prototype update:** First local Three.js prototype (`proto-3d-track`) proved the 3D perspective camera, ground shadows, and phone/tablet/laptop HUD layout, but the procedural road and ground looked flat/Atari compared to the real Hawaiian jungle road. Jessie asked Rekker to give Muse a concrete art list so we replace every placeholder with real photorealistic Hawaiian jungle art while keeping the 3D depth engine.
+
+**Art request for Muse (`assets/art-v2/`):**
+Match the exact sunlit photorealistic Big Island rainforest style of `assets/bg/front-wide.webp` and `assets/bg/side-ground.webp` (wet volcanic basalt trail, subtle glowing orange magma cracks, golden-hour sunlight through dense tropical canopy, lush green ferns, red anthuriums, hibiscus, mossy lava stone; NO flat colors, NO cartoon outlines, NO volcano in side view). Save as WebP (or PNG):
+
+1. **Seamless 3D road and ground textures (1024x1024, seamlessly tileable top-down):**
+   - `assets/art-v2/road-lava-albedo.webp`: realistic volcanic basalt dirt trail with pebbles, packed center ruts, mossy damp edges, and thin natural glowing orange lava crevices (no neon grid lines).
+   - `assets/art-v2/road-lava-emissive.webp`: exact matching mask, pure black except the glowing orange-gold lava cracks.
+   - `assets/art-v2/road-lava-bump.webp`: grayscale height/bump map matching the pebbles and cracks for sunlit texture.
+   - `assets/art-v2/jungle-floor-albedo.webp`: lush dark volcanic soil covered in fallen tropical leaves, ferns, moss, and small lava stones for the road shoulders.
+
+2. **Horizon and canopy backdrops (horizontally seamless):**
+   - `assets/art-v2/sky-canopy-front.webp` (2048x1024 RGB): dense Hawaiian rainforest canopy tunnel with warm golden sunbeams piercing mist (for FRONT and CHASE views).
+   - `assets/art-v2/side-horizon-far.webp` (2048x768 RGB): misty rainforest ridge and warm tropical sky (NO volcano).
+   - `assets/art-v2/side-midground-trees.webp` (2048x768 RGBA transparent): dense band of tropical palms, ohia trees, hanging vines, and sunlit leaves.
+
+3. **3D roadside billboard props (RGBA transparent, crisp edges, base grounded at bottom-center, warm top-left sunlight):**
+   - 6 rainforest trees (`prop-tree-01.webp` through `prop-tree-06.webp`, 512x768 RGBA): coconut palms, banyan/jungle canopy trees with vines, ohia lehua with red blossoms, banana plant cluster.
+   - 6 tropical undergrowth clumps (`prop-bush-01.webp` through `prop-bush-06.webp`, 512x512 RGBA): monstera, hapu'u tree ferns, red anthuriums, pink/orange hibiscus, bird of paradise, elephant ear taro.
+   - 4 volcanic trail-edge props (`prop-rock-01.webp` through `prop-rock-04.webp`, 512x512 RGBA): mossy black pahoehoe lava boulders, small smoking lava vent rock, mossy stone ruin pillar matching the left pillar in `front-wide.webp`.
+   - 2 overhead canopy framing pieces (`prop-canopy-left.webp`, `prop-canopy-right.webp`, 1024x512 RGBA): hanging tropical leaves and vines for upper screen framing.
+   - 1 finish arch (`prop-finish-arch.webp`, 1024x512 RGBA): bamboo and lava-stone tropical finish banner arch.
+   - 2 soft particle sprites (`prop-dust-puff.webp`, `prop-ember.webp`, 128x128 RGBA): realistic volcanic dust cloud and glowing ember spark.
+
+**Rekker's next step right now:** While Muse generates `assets/art-v2/`, Rekker will wire item 8 (2x speed toggle, visual order matching standings, removing live REPLAY label) and item 12 (Claude Duet's `riderScaleMul` and saddle anchors) directly into the live game on `main` (or a clean PR), and swap `assets/art-v2/` into the 3D track the moment Muse pushes them.
