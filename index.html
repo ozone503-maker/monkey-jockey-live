@@ -132,6 +132,10 @@
     <label>Seed</label>
     <input id="seed" inputmode="numeric" value="83479126">
   </div>
+  <div class="ctl ctl-daily">
+    <button id="dailyBtn" class="secondary" type="button">TODAY'S RACE</button>
+    <span id="dailyStreak" class="daily-streak">Same race for everyone today</span>
+  </div>
   <div class="ctl ctl-race">
     <button id="teamBtn" class="secondary">CHANGE TEAM</button>
     <button id="replayBtn" class="secondary" title="Same seed, same teams">RUN IT BACK</button>
@@ -211,6 +215,10 @@
         <div class="yourteam" id="yourTeam"></div>
         <button id="goBtn" class="primary pk-race"><span>RACE</span><span class="race-sub">earn up to 100 play KDU</span></button>
         <div class="pk-edit"><button type="button" data-go="0">Change dog</button><button type="button" data-go="1">Change rider</button></div>
+        <div class="pk-daily">
+          <button id="dailyBtn2" class="secondary" type="button">TODAY'S RACE</button>
+          <span class="daily-streak" id="dailyStreak2">Same race for everyone today</span>
+        </div>
         <div class="pk-tracks" aria-label="Tracks">
           <span class="on">Punah&#275;le Sprint, 900 m, racing now</span>
           <span>Rainforest Run, 1400 m, unlocks January 1, 2027</span>
@@ -279,5 +287,6 @@
 <script src="js/replay.js"></script>
 <script src="js/postforme.js"></script>
 <script src="js/highscores.js"></script>
+<script src="js/daily.js"></script>
 </body>
 </html>

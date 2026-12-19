@@ -69,6 +69,7 @@ function showResults(){
   setTimeout(()=>{ try{ $('results').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }, 400);
   podFit(); setTimeout(podFit, 120);
   if(!isReplay && typeof hsOnFinish === 'function') hsOnFinish();   // high scores: name entry (js/highscores.js); replays never save
+  if(!isReplay && typeof dailyOnFinish === 'function') dailyOnFinish();   // daily race streak (js/daily.js)
   if(isReplay) endReplayUI();
 }
 
