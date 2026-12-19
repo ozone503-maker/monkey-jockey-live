@@ -14,6 +14,26 @@ const HS_BAD = ['fuck','shit','cunt','bitch','dick','cock','pussy','nigg','fag',
 let HS_PENDING = null;            // {dog, rider, time} of the race waiting for a name
 let HS_TAB = 'duos';
 let HS_SHARED = null;             // last good shared board (or {enabled:false})
+/* board item 13 (Dec 19 2026): the shared board only takes races on a seed the server handed out
+   (api/seed.js). rollSeed() asks for one; it replaces the local random seed if it lands before the
+   player types a seed or starts the race. start() takes the ticket for that race. Typed seeds,
+   challenge links and replays still race and still save to MY BEST, just not to the shared board. */
+let HS_TICKET = null;             // {seed, ticket} waiting in the seed box
+let HS_RACE_TICKET = null;        // ticket of the race being run
+async function hsSeedTicket(){
+  HS_TICKET = null;
+  try{
+    const r = await fetch('api/seed', {headers: {Accept: 'application/json'}, cache: 'no-store'});
+    const j = r.ok ? await r.json() : null;
+    if(!j || !j.enabled || !j.ticket || running || seedTyped) return;
+    $('seed').value = j.seed; HS_TICKET = {seed: j.seed, ticket: j.ticket};
+    if(typeof refreshPreview === 'function') refreshPreview();
+  }catch(e){}
+}
+function hsTakeTicket(s){
+  HS_RACE_TICKET = HS_TICKET && HS_TICKET.seed === s ? HS_TICKET.ticket : null;
+  HS_TICKET = null;
+}
 
 const hsEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hsNorm(s){
@@ -62,7 +82,7 @@ async function hsPost(entry, race){
   try{
     const r = await fetch(HS_API, {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({name: entry.name, dog: entry.dog, rider: entry.rider, time: entry.time,
-        seed: race && race.seed, weather: race && race.weather})});
+        seed: race && race.seed, weather: race && race.weather, ticket: race && race.ticket})});
     const j = await r.json().catch(() => ({}));
     if(r.ok && j.ok) return j;
     return {failed: true, status: r.status, error: j.error};
@@ -74,7 +94,7 @@ function hsOnFinish(){
   const me = sim.finishOrder.find(r => r.entrantId === PLAYER_ID);
   if(!me || !(me.finish > 0)) return;
   HS_PENDING = {dog: me.dog.id, rider: me.rider.id, time: Math.round(me.finish * 1000) / 1000,
-    seed: sim.seed, weather: lastWeather};      // board item 2: the server replays this race to check the time
+    seed: sim.seed, weather: lastWeather, ticket: HS_RACE_TICKET};   // items 2 + 13: server replays this race, ticket proves the seed
   /* crew fix 2026-12-18 (item 4): MY BEST used to save only if the player typed a name and
      tapped SAVE, so most finishes never landed. Save the local best the moment the race
      ends (under the remembered name, or "You"); the name form below just renames this
@@ -118,7 +138,7 @@ async function hsSubmit(ev){
   if(c.err){ msg.textContent = c.err; msg.className = 'hs-msg bad'; return; }
   const entry = {name: c.name, dog: HS_PENDING.dog, rider: HS_PENDING.rider, time: HS_PENDING.time,
     date: new Date().toISOString().slice(0, 10)};
-  const race = {seed: HS_PENDING.seed, weather: HS_PENDING.weather};
+  const race = {seed: HS_PENDING.seed, weather: HS_PENDING.weather, ticket: HS_PENDING.ticket};
   const auto = HS_PENDING.localEntry;
   HS_PENDING = null;
   try{ localStorage.setItem(HS_NAME_KEY, c.name); }catch(e){}
@@ -145,6 +165,10 @@ async function hsSubmit(ev){
     HS_SHARED = null;                           // refetch on next open
   }else if(sh.status === 429){
     msg.textContent += ' (Shared board: too many saves, try later.)';
+  }else if(sh.status === 400 && sh.error === 'ticket'){
+    msg.textContent += ' (Typed and challenge seeds stay off the shared board.)';
+  }else if(sh.status === 409){
+    msg.textContent += ' (This race is already on the shared board.)';
   }else if(sh.status === 400 && sh.error === 'verify'){
     msg.textContent += ' (Shared board could not check this race.)';
   }else if(sh.status === 400){
@@ -203,3 +227,5 @@ function hsCloseBoard(){ const el = $('scoreSheet'); if(el) el.hidden = true; }
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape') hsCloseBoard(); });
   ['hsTitleBtn', 'hsMenuBtn'].forEach(id => { const b = $(id); if(b) b.addEventListener('click', ev => { ev.stopPropagation(); hsOpenBoard(); }); });
 })();
+
+if(!seedTyped) hsSeedTicket();   // board item 13: first race of the visit

@@ -104,7 +104,7 @@ function freshSeed(){
   try{ return (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1; }
   catch(e){ return (Date.now() % 2147483646) + 1; }
 }
-function rollSeed(){ if(!seedTyped) $('seed').value = freshSeed(); }
+function rollSeed(){ if(!seedTyped){ $('seed').value = freshSeed(); if(typeof hsSeedTicket === 'function') hsSeedTicket(); } }   // board item 13: swap in a server seed when one arrives
 
 /* Attribute ratings = the real engine numbers from js/data.js (0–10). Bible §13.4 / master
    spec §6: portrait cards with stat lines, tap to pick, selected team unmistakable. */
@@ -301,6 +301,7 @@ function start(replay=false){
   $('results').style.display='none';
   const s=replay?lastSeed:seed($('seed').value);
   if(!replay) seedTyped=false;                  // a typed seed is used once
+  if(!replay && typeof hsTakeTicket === 'function') hsTakeTicket(s);   // board item 13: only a server-handed seed can go on the shared board
   if(!replay && typeof stopReplayMode==='function') stopReplayMode();   // GO = a real new race, never a replay
   if(replay){
     // reproduce the exact race: restore the entries AND the weather it ran with

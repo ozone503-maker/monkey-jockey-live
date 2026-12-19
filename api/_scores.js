@@ -17,6 +17,8 @@ const T_MIN = 55, T_MAX = 80;
 const NAME_MAX = 12;
 const KEEP_ALL = 100, KEEP_DUO = 10;
 const RL_MAX = 6, RL_WINDOW = 600;          // 6 saves per 10 minutes per IP
+const SEED_RL_MAX = 40;                     // 40 board seeds per 10 minutes per IP (one race takes about a minute)
+const TICKET_TTL = 6 * 3600;                // a handed-out seed can be raced and posted within 6 hours
 const P = 'mj:hs:';
 
 /* small profanity filter, shared idea with js/highscores.js: normalise leetspeak, strip separators, substring match */
@@ -79,6 +81,34 @@ function clientKey(req){
 const parse = m => { try{ return JSON.parse(m); }catch(e){ return null; } };
 const pub = e => e && ({name: e.name, dog: e.dog, rider: e.rider, time: e.time, date: e.date});
 
+/* board item 13: seed tickets. ticket = "<seed>.<issued unix s>.<hmac hex 32>" */
+function ticketKey(){ const c = cfg(); return c ? crypto.createHash('sha256').update('mj-seed-ticket|' + c.token).digest() : null; }
+function ticketSig(seed, t){ return crypto.createHmac('sha256', ticketKey()).update(seed + '.' + t).digest('hex').slice(0, 32); }
+function ticketFor(seed){ const t = Math.floor(Date.now() / 1000); return seed + '.' + t + '.' + ticketSig(seed, t); }
+function ticketCheck(ticket, seed){
+  if(!ticketKey() || typeof ticket !== 'string' || ticket.length > 80) return false;
+  const m = /^(\d{1,10})\.(\d{9,11})\.([0-9a-f]{32})$/.exec(ticket); if(!m) return false;
+  if(Number(m[1]) !== seed) return false;
+  const t = Number(m[2]), age = Date.now() / 1000 - t;
+  if(!(age >= -60 && age <= TICKET_TTL)) return false;
+  const a = Buffer.from(m[3]), b = Buffer.from(ticketSig(seed, t));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/* today's shared daily race (js/daily.js, same formula): Hawaii date, FNV-1a -> seed, about 1 day in 5 rainy.
+   Everyone races the same daily seed, so it needs no ticket; scores.js lets each duo post it once per IP per day. */
+function dailyDay(offsetDays){ return new Date(Date.now() - 10 * 3600e3 + offsetDays * 86400e3).toISOString().slice(0, 10); }
+function dailySeed(day){
+  let h = 0x811c9dc5;
+  for(const c of 'mj-daily-' + day){ h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return (h % 2147483646) + 1;
+}
+function dailyMatch(seed, weather){                       // today or yesterday (a race that ran past midnight)
+  for(const o of [0, -1]){ const d = dailyDay(o), sd = dailySeed(d);
+    if(sd === seed && weather === (sd % 5 === 0 ? 'rainy-day' : 'sunny-day')) return d; }
+  return null;
+}
+
 /* validate a POST body -> entry, or {error}.
    Dec 18 2026 (board item 2): the body must also carry the race seed and weather. The server replays that
    race (api/_verify.js) and stores the replayed time, so a posted time can't be made up. */
@@ -91,13 +121,16 @@ function validate(b){
   const sd = Number(b.seed);
   if(!Number.isInteger(sd) || sd < 1 || sd > 4294967295) return {error: 'verify'};
   if(!V.weatherIds().includes(b.weather)) return {error: 'verify'};
+  const daily = dailyMatch(sd, b.weather);
+  if(!daily && !ticketCheck(b.ticket, sd)) return {error: 'ticket'};   // board item 13: only seeds the server handed out, or today's daily
   const run = V.replay(sd, b.weather, b.dog, b.rider);
   if(!run || Math.abs(run.time - t) > V.TOLERANCE) return {error: 'verify'};
   const time = Math.round(run.time * 1000) / 1000;
   if(time < T_MIN || time > T_MAX) return {error: 'time'};
   return {entry: {id: crypto.randomBytes(6).toString('hex'), name, dog: b.dog, rider: b.rider,
-    time, seed: sd, weather: b.weather, date: new Date().toISOString().slice(0, 10)}};
+    time, seed: sd, weather: b.weather, date: new Date().toISOString().slice(0, 10)}, seed: sd, daily};
 }
 
 module.exports = {DOG_IDS, RIDER_IDS, T_MIN, T_MAX, NAME_MAX, KEEP_ALL, KEEP_DUO, RL_MAX, RL_WINDOW, P,
+  SEED_RL_MAX, TICKET_TTL, ticketFor, ticketCheck, dailySeed, dailyMatch,
   cleanName, isRude, cfg, redis, allowedOrigin, send, readBody, clientKey, parse, pub, validate};
