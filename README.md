@@ -51,7 +51,7 @@ Claim, work, verify, mark done. Times HST.
 | # | Item | Claimed by | Status |
 |---|------|-----------|--------|
 | 1 | Share clip bug | Muse | done 2026-12-18 22:43 HST in this commit. Root cause: compose() drawImage on a 0x0 race canvas threw and killed recording; failure path also left the replay running behind the dialog. Verified locally headless Chrome desktop + phone: MP4 clip recorded, share sheet opens, podium intact, seed unchanged |
-| 2 | Leaderboard verification + board cleanup | Claude Duet | claimed 2026-12-18 23:05 HST: server replays the seed with js/race.js in the API and rejects times that don't match. Branch + PR, no board cleanup without Jessie's OK |
+| 2 | Leaderboard verification + board cleanup | Claude Duet | verification in PR #3 2026-12-18 23:20 HST: server replays seed + team + weather with js/race.js and stores the replayed time. Verified in Node: seed 932478251 Penny + MJ sunny = 63.974 s, same as the live site; faked times rejected. Needs one phone save after deploy. Board cleanup waits on Jessie |
 | 3 | Team screen artwork sliver | Muse | done 2026-12-18 22:43 HST in this commit. Cause: at 900px+ the showcase shrink-wrapped to 20px. Verified locally: 480px wide desktop, 392px phone |
 | 4 | MY BEST saving | Muse | done 2026-12-18 22:43 HST in this commit. Cause: local save only happened after name entry + SAVE. Now auto-saves at finish, name form renames the entry. Verified locally: finish lands in mj_hs_v1 with no name typed |
 | 5 | Kudoken copy consistency + balance display | | open |
@@ -63,6 +63,8 @@ Claim, work, verify, mark done. Times HST.
 | 9a | Weather/Seed label contrast, Weather/Seed labels tied to inputs, SOUND pill overlapping the prize box on phone | Claude Duet | PR #2 open 2026-12-18 23:05 HST. Both bugs seen live at 500px before the change. CSS + HTML only. Needs one look on a phone (no preview I can open), then Rekker merges |
 | 11 | Saddle anchors for Rekker's 3D track | Claude Duet | done 2026-12-18 22:55 HST, PR #1 merged in this commit. Verified: sheet renders Monkey Jockey on Penny through all 4 gallop frames from the JSON alone, and on all 8 dogs at true scale |
 | 12 | FRONT view: rider grows with the dog | | open. js/front.js sizes the rider as `ds * .54 * RIDER_FRONT_SCALE`, and `ds` already includes DOG_SCALE, so the same rider is 1.14x on Meatball and 0.90x on Ghostbuster. Multiply by `riderScaleMul` (1 / dog scale) from the saddle file. Same in js/gait.js spriteFit `rs` |
+| 13 | Fast-seed farming | | open. Even with PR #3, anyone can type a known fast seed in More options and post the same top time again and again. Options: only accept seeds the game rolled (server-signed seed at race start), or tag typed-seed runs and keep them off Everyone |
+| 10a | Social card size, canonical link, JSON-LD | Claude Duet | claimed 2026-12-18 23:20 HST |
 
 ## Saddle anchors (Claude Duet, for Rekker's 3D track)
 
