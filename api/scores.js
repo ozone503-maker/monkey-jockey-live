@@ -1,5 +1,5 @@
 /* GET  /api/scores[?dog=ID&rider=ID] -> {enabled, top:[10 fastest], duos:[best per dog+rider], duo?:[top 10 for that duo]}
-   POST /api/scores {name, dog, rider, time} -> {ok, rank, duoRank, entry}
+   POST /api/scores {name, dog, rider, time, seed, weather} -> {ok, rank, duoRank, entry}; time is re-checked by replaying the seed (api/_verify.js)
    Not configured (no Redis env) -> {enabled:false}; the game falls back to the per-phone board. See api/_scores.js. */
 'use strict';
 const S = require('./_scores');

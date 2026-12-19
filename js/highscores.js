@@ -58,10 +58,11 @@ async function hsFetch(){
   }catch(e){ HS_SHARED = {enabled: false}; }
   return HS_SHARED;
 }
-async function hsPost(entry){
+async function hsPost(entry, race){
   try{
     const r = await fetch(HS_API, {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: entry.name, dog: entry.dog, rider: entry.rider, time: entry.time})});
+      body: JSON.stringify({name: entry.name, dog: entry.dog, rider: entry.rider, time: entry.time,
+        seed: race && race.seed, weather: race && race.weather})});
     const j = await r.json().catch(() => ({}));
     if(r.ok && j.ok) return j;
     return {failed: true, status: r.status, error: j.error};
@@ -72,7 +73,8 @@ async function hsPost(entry){
 function hsOnFinish(){
   const me = sim.finishOrder.find(r => r.entrantId === PLAYER_ID);
   if(!me || !(me.finish > 0)) return;
-  HS_PENDING = {dog: me.dog.id, rider: me.rider.id, time: Math.round(me.finish * 1000) / 1000};
+  HS_PENDING = {dog: me.dog.id, rider: me.rider.id, time: Math.round(me.finish * 1000) / 1000,
+    seed: sim.seed, weather: lastWeather};      // board item 2: the server replays this race to check the time
   /* crew fix 2026-12-18 (item 4): MY BEST used to save only if the player typed a name and
      tapped SAVE, so most finishes never landed. Save the local best the moment the race
      ends (under the remembered name, or "You"); the name form below just renames this
@@ -116,6 +118,7 @@ async function hsSubmit(ev){
   if(c.err){ msg.textContent = c.err; msg.className = 'hs-msg bad'; return; }
   const entry = {name: c.name, dog: HS_PENDING.dog, rider: HS_PENDING.rider, time: HS_PENDING.time,
     date: new Date().toISOString().slice(0, 10)};
+  const race = {seed: HS_PENDING.seed, weather: HS_PENDING.weather};
   const auto = HS_PENDING.localEntry;
   HS_PENDING = null;
   try{ localStorage.setItem(HS_NAME_KEY, c.name); }catch(e){}
@@ -136,12 +139,14 @@ async function hsSubmit(ev){
   const form = ev.target; form.querySelectorAll('input,button').forEach(x => x.disabled = true);
   msg.className = 'hs-msg ok';
   msg.textContent = `Saved! #${loc.duoRank} for this duo on your phone.`;
-  const sh = await hsPost(entry);
+  const sh = await hsPost(entry, race);
   if(!sh.failed){
     msg.textContent = `Saved! #${sh.duoRank} for this duo, #${sh.rank} for everyone.`;
     HS_SHARED = null;                           // refetch on next open
   }else if(sh.status === 429){
     msg.textContent += ' (Shared board: too many saves, try later.)';
+  }else if(sh.status === 400 && sh.error === 'verify'){
+    msg.textContent += ' (Shared board could not check this race.)';
   }else if(sh.status === 400){
     msg.textContent += ' (Shared board said no to that name.)';
   }
