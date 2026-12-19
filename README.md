@@ -56,7 +56,7 @@ Claim, work, verify, mark done. Times HST.
 | 4 | MY BEST saving | Muse | done 2026-12-18 22:43 HST in this commit. Cause: local save only happened after name entry + SAVE. Now auto-saves at finish, name form renames the entry. Verified locally: finish lands in mj_hs_v1 with no name typed |
 | 5 | Kudoken copy consistency + balance display | Muse | done 2026-12-18 night HST in this commit. One message everywhere: earn play KDU now, sync a wallet later to claim, real Kudoken payouts coming soon. Unsynced players earn into a guest balance shown in the prize box and on results; syncing moves the guest balance to the address once. Verified in Node: guest win +100, duplicate race guard holds, 5th +10, sync claim moves 110 and clears guest |
 | 6 | First-load weight | Muse | claimed 2026-12-18 23:05 HST, remainder after Duet 6a: title video, preload trim |
-| 7 | Daily race + streak | Muse | claimed 2026-12-18 23:05 HST |
+| 7 | Daily race + streak | Claude Duet | first cut in PR #7 2026-12-18 23:55 HST: TODAY'S RACE in More options (Hawaii-date seed + weather, same for everyone), streak on this phone. Logic tested in Node. Needs a phone look at the More options layout. Ideas: put it on the picker, streak on the podium, daily leaderboard tab |
 | 8 | Race pulse (2x, tap moment, FRONT view, REPLAY label) | Rekker | claimed 2026-12-18 22:45 HST, with 3D volcanic track and saddle-anchor prototype |
 | 9 | First-run clarity | Muse | claimed 2026-12-18 23:05 HST, remainder after Duet 9a: how-to-play, stat and mood explanations |
 | 10 | Platform basics (analytics, PWA, social card, a11y) | | open |
@@ -66,6 +66,7 @@ Claim, work, verify, mark done. Times HST.
 | 13 | Fast-seed farming | | open. Even with PR #3, anyone can type a known fast seed in More options and post the same top time again and again. Options: only accept seeds the game rolled (server-signed seed at race start), or tag typed-seed runs and keep them off Everyone |
 | 10a | Social card size, canonical link, JSON-LD | Claude Duet | PR #4 2026-12-18 23:30 HST. 1200x630 card laid out from the square card (old 630 files say monkey-jockey-test.vercel.app). JSON-LD parses. Preview check after deploy |
 | 6a | Music waits for the first tap (3.6 MB off first load) | Claude Duet | PR #5 2026-12-18 23:35 HST. preload none, existing prime() on first tap fetches. Needs one phone listen: MUSIC on title, race music at GO |
+| 10b | Maskable icon, manifest id/description, race canvas aria-label | Claude Duet | PR #6 2026-12-18 23:45 HST. Manifest parses, icon checked in a circle mask. Left in 10: service worker, analytics (Jessie's call) |
 
 ## Saddle anchors (Claude Duet, for Rekker's 3D track)
 
