@@ -28,6 +28,15 @@ main{max-width:1180px;margin:auto;padding:0 10px 24px}
 .track-card h3{margin:0 0 4px;font-size:18px}
 .track-card .meta{font-size:12px;color:#a8bbae}
 .track-card .lock{position:absolute;top:12px;right:12px;background:#000a;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800}
+/* ---- track picker (Dec 19 2026, three tracks): tiles built from TRACKS by js/ui.js renderTrackPicker.
+   The card art (assets/bg/<id>/card.webp) shows behind a dark wash once Muse drops it in. ---- */
+.pk-tracks .pk-trk{flex:1 1 30%;min-width:96px;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px;
+  padding:5px 8px;border-radius:12px;border:2px solid #2AA8FF66;color:#fff;text-align:left;cursor:pointer;
+  background:linear-gradient(90deg,#0d1f3ae6,#0d1f3a99),var(--card) center/cover,#0d1f3a}
+.pk-tracks .pk-trk b{font:800 12px/1.15 system-ui}
+.pk-tracks .pk-trk small{font:600 10.5px/1.2 system-ui;color:#c7d6e6}
+.pk-tracks .pk-trk.on{border-color:#ffd34d;box-shadow:0 0 0 2px #ffd34d55}
+.pk-tracks .pk-trk.locked{filter:grayscale(.85) brightness(.7);cursor:default}
 .volcano-hint{font-size:11px;color:#8fa89a;margin-top:8px;font-style:italic}
 .lineup{background:linear-gradient(160deg,#1e2a22,#141c18);border:2px solid #3d4f42;border-radius:14px;padding:12px;margin:14px 0}
 .lineup-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
@@ -1263,15 +1272,6 @@ body:not(.racing):not(.podium-open) .mute{background:rgba(255,246,224,.4)!import
 .pk-tracks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
 .pk-tracks span{font-size:11.5px;font-weight:700;color:#c7d6e6;background:#0d1f3a99;border:1px solid #2AA8FF66;border-radius:999px;padding:4px 10px}
 .pk-tracks span.on{color:#0d1f3a;background:#ffd34d;border-color:#ffd34d}
-/* ---- track picker (Dec 19 2026, three tracks): tiles built from TRACKS by js/ui.js renderTrackPicker.
-   The card art (assets/bg/<id>/card.webp) shows behind a dark wash once Muse drops it in. ---- */
-.pk-tracks .pk-trk{flex:1 1 30%;min-width:96px;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px;
-  padding:5px 8px;border-radius:12px;border:2px solid #2AA8FF66;color:#fff;text-align:left;cursor:pointer;
-  background:linear-gradient(90deg,#0d1f3ae6,#0d1f3a99),var(--card) center/cover,#0d1f3a}
-.pk-tracks .pk-trk b{font:800 12px/1.15 system-ui}
-.pk-tracks .pk-trk small{font:600 10.5px/1.2 system-ui;color:#c7d6e6}
-.pk-tracks .pk-trk.on{border-color:#ffd34d;box-shadow:0 0 0 2px #ffd34d55}
-.pk-tracks .pk-trk.locked{filter:grayscale(.85) brightness(.7);cursor:default}
 .mood-legend{margin:6px auto 0;max-width:44em;text-align:center;font-size:12px;line-height:1.35;color:#c7d6e6;padding:0 12px}
 body:not(.racing) .mood-legend{display:none}
 /* ---- daily race (Dec 18 2026, board item 7): lives in More options next to Weather/Seed ---- */
