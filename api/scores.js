@@ -36,8 +36,8 @@ async function postScore(req, res){
   const rl = S.P + 'rl:' + S.clientKey(req);
   const [n] = await S.redis([['INCR', rl], ['EXPIRE', rl, String(S.RL_WINDOW), 'NX']]);
   if(n > S.RL_MAX) return S.send(res, 429, {error: 'slow down'});
-  // board item 13: each handed-out seed goes on the board once
-  const used = S.P + 'tk:' + v.seed;
+  // board item 13: each handed-out seed goes on the board once; the daily race once per duo per IP per day
+  const used = v.daily ? S.P + 'tk:daily:' + v.daily + ':' + v.entry.dog + '|' + v.entry.rider + ':' + S.clientKey(req) : S.P + 'tk:' + v.seed;
   const [fresh] = await S.redis([['SET', used, '1', 'NX', 'EX', String(S.TICKET_TTL)]]);
   if(fresh !== 'OK') return S.send(res, 409, {error: 'used'});
   const e = v.entry, m = JSON.stringify(e), duoField = e.dog + '|' + e.rider, duoKey = S.P + 'duo:' + duoField;
