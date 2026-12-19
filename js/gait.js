@@ -102,11 +102,20 @@ const DOG_SEAT = {   // sx/sy unused for cycle dogs (seat comes from DOG_CYCLE);
   ghostbuster: [0.06, 0.76, 555*1.55/671], meatball: [0.06, 0.76, 555*1.55/671],
   mike: [0.06, 0.76, 555*1.55/671], noodle: [0.06, 0.76, 555*1.55/671]
 };
+/* Saddle anchors (Dec 2026, Claude Duet saddle/fri night monkey jockey saddle anchors.json):
+   riderScaleMul = 1 / DOG_SCALE[id] so a rider keeps their own true size on every dog
+   instead of shrinking on compact dogs (Ghostbuster, Noodle) or growing on tall dogs (Meatball, Beaux). */
+const RIDER_SCALE_MUL = {
+  meatball: 0.8772, beaux: 0.8772,
+  kira: 1.0, penny: 1.0, mike: 1.0, diva: 1.0,
+  noodle: 1.0753, ghostbuster: 1.1111
+};
+const riderScaleMul = id => RIDER_SCALE_MUL[id] || 1;
 function spriteFit(dogId, frame, dogH){
   const asp = frame.naturalWidth / frame.naturalHeight; let h = dogH, w = h * asp;
   if(w > 2.3 * dogH){ w = 2.3 * dogH; h = w / asp; }
   const st = DOG_SEAT[dogId] || [-0.04, 0.78];
-  return {w, h, sx: st[0], sy: st[1], rs: dogH/555*0.667*(st[2] || 1)};
+  return {w, h, sx: st[0], sy: st[1], rs: (dogH/555*0.667*(st[2] || 1)) * riderScaleMul(dogId)};
 }
 /* super-v8 live (Oct 5 2026, Jessie OK): Penny + the 6 v2 redos (Ghostbuster, Noodle, Beaux, Diva, Kira, Meatball), + Mike (Oct 17), on registered 4-frame SIDE gallops (Penny = Canva/live; others = Grok Bot + Beaux Canva E/G/F).
    Registration: tools/dog_cycle_art.py (withers/seat locked, planted paws on one ground). Riders at v6 scale via DOG_SEAT.rs. */

@@ -341,7 +341,11 @@ function start(replay=false){
   const s=replay?lastSeed:seed($('seed').value);
   if(!replay) seedTyped=false;                  // a typed seed is used once
   if(!replay && typeof hsTakeTicket === 'function') hsTakeTicket(s);   // board item 13: only a server-handed seed can go on the shared board
-  if(!replay && typeof stopReplayMode==='function') stopReplayMode();   // GO = a real new race, never a replay
+  if(!replay){
+    if(typeof stopReplayMode==='function') stopReplayMode();   // GO = a real new race, never a replay
+    document.body.classList.remove('replaying', 'recording');
+    if($('replayBar')) $('replayBar').hidden = true;
+  }
   if(replay){
     // reproduce the exact race: restore the entries AND the weather it ran with
     raceEntries=lastEntries.map(e=>({...e}));
@@ -367,8 +371,8 @@ function start(replay=false){
   running=true; lastT=performance.now();
   function loop(t){
     const dt=Math.min(.05,(t-lastT)/1000); lastT=t;
-    // replay (js/replay.js): only the sim-time rate changes (1x / 0.5x / clip cut); steps stay 1/30 s
-    if(running){sim.acc+=dt*(REPLAY.on?replayRate():1); while(running&&sim.acc>=1/30){step(1/30);sim.acc-=1/30}}
+    // replay/live speed: only the presentation rate changes (1x / 2x / 0.5x); sim steps stay exact 1/30 s
+    if(running){sim.acc+=dt*(REPLAY.on?replayRate():liveSpeed); while(running&&sim.acc>=1/30){step(1/30);sim.acc-=1/30}}
     draw();
     if(running)raf=requestAnimationFrame(loop);
   }
@@ -401,6 +405,13 @@ function setCamera(c){
   $('frontBtn').setAttribute('aria-pressed', c==='front');
   draw();
 }
+let liveSpeed = 1;
+function setLiveSpeed(v){
+  liveSpeed = v === 2 ? 2 : 1;
+  const b = $('speedBtn');
+  if(b){ b.classList.toggle('active', liveSpeed === 2); b.setAttribute('aria-pressed', String(liveSpeed === 2)); }
+}
+if($('speedBtn')) $('speedBtn').addEventListener('click', () => setLiveSpeed(liveSpeed === 2 ? 1 : 2));
 $('sideBtn').addEventListener('click',()=>setCamera('side'));
 $('frontBtn').addEventListener('click',()=>setCamera('front'));
 /* Mid-race rotate / viewport resize: redraw after layout settles so the

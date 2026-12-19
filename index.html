@@ -153,6 +153,7 @@
   <div class="ctl ctl-cam" role="group" aria-label="Camera">
     <button id="frontBtn" class="secondary active" aria-pressed="true">FRONT</button>
     <button id="sideBtn" class="secondary" aria-pressed="false">SIDE</button>
+    <button id="speedBtn" class="secondary" type="button" aria-pressed="false" title="Toggle 2x race speed">2×</button>
   </div>
 </div>
 
@@ -255,7 +256,7 @@
   <!-- replay controls (js/replay.js): shown only while a replay runs -->
   <div class="replaybar" id="replayBar" hidden>
     <span class="rp-tag">▶ REPLAY</span><span class="rp-rec">● REC</span><span class="rp-info" id="replayInfo"></span>
-    <span class="rp-btns"><button type="button" class="secondary" data-sp="1" aria-pressed="true">1×</button><button type="button" class="secondary" data-sp="0.5" aria-pressed="false">0.5×</button><button type="button" class="secondary" id="replaySkip">SKIP ⏭</button></span>
+    <span class="rp-btns"><button type="button" class="secondary" data-sp="2" aria-pressed="false">2×</button><button type="button" class="secondary" data-sp="1" aria-pressed="true">1×</button><button type="button" class="secondary" data-sp="0.5" aria-pressed="false">0.5×</button><button type="button" class="secondary" id="replaySkip">SKIP ⏭</button></span>
   </div>
   <div class="stage">
     <canvas id="race" width="1280" height="720" role="img" aria-label="Live race view. The standings follow as text."></canvas>
