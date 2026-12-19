@@ -1273,3 +1273,14 @@ body:not(.opts-open) .ctl-daily,body.racing .ctl-daily{display:none}
 /* item 7 (Muse on Duet PR #7): daily race also visible on the team screen, not only More options */
 .pk-daily{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .pk-daily .daily-streak{font:700 12.5px system-ui;color:#fff6e0}
+
+/* ---- picker fixes (Dec 18 2026, Claude Duet, README board 9a) ----
+   More options: the Weather/Seed labels sat in ink on the dark control boxes, now light.
+   Phones: once the title is gone, SOUND shrinks to its speaker icon and drops to the
+   bottom-right corner, level with "More options", so it no longer covers the Kudoken prizes box. */
+body:not(.racing).opts-open .controls label{color:#fff6e0;font-weight:800;text-shadow:0 1px 0 #0b0e0c}
+@media (max-width:650px){
+  body:not(.racing):not(.podium-open):not(.intro-open) .mute{bottom:max(6px,env(safe-area-inset-bottom))!important;top:auto!important;
+    font-size:0!important;gap:0;padding:0!important;width:38px;min-height:38px;height:38px;justify-content:center}
+  body:not(.racing):not(.podium-open):not(.intro-open) .mute span{font-size:17px}
+}
